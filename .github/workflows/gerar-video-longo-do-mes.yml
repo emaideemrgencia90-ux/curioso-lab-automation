@@ -1,0 +1,339 @@
+name: Gerar Vídeo Longo do mês
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 15 1 * *'
+jobs:
+  longo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install piper-tts pillow numpy
+          curl -L -o pt_BR-faber-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx
+          curl -L -o pt_BR-faber-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json
+      - name: Gerar o próximo vídeo longo da fila
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import math, os, subprocess, wave
+          import numpy as np
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+
+          W, H = 1920, 1080
+          CX, CY = 520, 520          # centro da área do desenho (lado esquerdo)
+          TX = 1330                  # centro da área do texto (lado direito)
+          FONT_FILE = next(f for f in [os.environ.get("FONT_FILE", ""),
+                                       "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf",
+                                       "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"] if f and os.path.exists(f))
+          COR = {"ouro": (255, 205, 110), "branco": (255, 255, 255), "azul": (110, 170, 255),
+                 "rosa": (255, 110, 140), "suave": (190, 180, 220), "cinza": (90, 70, 110), "verde": (120, 220, 170)}
+
+
+          def font(s):
+              return ImageFont.truetype(FONT_FILE, s)
+
+
+          def bg():
+              y = np.linspace(0, 1, H)[:, None]
+              top = np.array([14, 12, 40]); bot = np.array([58, 22, 70])
+              arr = (top + (bot - top) * y[..., None]).repeat(W, axis=1).reshape(H, W, 3)
+              im = Image.fromarray(arr.astype("uint8")); d = ImageDraw.Draw(im)
+              rng = np.random.default_rng(11)
+              for _ in range(140):
+                  x, yy = int(rng.integers(0, W)), int(rng.integers(0, H)); r = int(rng.integers(1, 4))
+                  d.ellipse([x - r, yy - r, x + r, yy + r], fill=(255, 255, 255))
+              return im
+
+
+          def esfera(im, cx, cy, r, base, glow, bandas=0.06):
+              g = Image.new("RGB", (W, H), (0, 0, 0))
+              ImageDraw.Draw(g).ellipse([cx - r * 1.25, cy - r * 1.25, cx + r * 1.25, cy + r * 1.25], fill=glow)
+              im.paste(ImageChops.add(im, g.filter(ImageFilter.GaussianBlur(80))))
+              yy, xx = np.mgrid[0:2 * r, 0:2 * r]
+              dx = (xx - r) / r; dy = (yy - r) / r; m = dx * dx + dy * dy <= 1
+              z = np.sqrt(np.clip(1 - dx * dx - dy * dy, 0, 1))
+              luz = np.clip(0.35 + 0.75 * (-dx * 0.5 - dy * 0.5 + z * 0.7), 0, 1.1) + bandas * np.sin(dy * 11 + dx * 2)
+              col = np.clip(np.array(base)[None, None, :] * luz[..., None], 0, 255)
+              rgba = Image.fromarray(np.dstack([col, m * 255]).astype("uint8"), "RGBA")
+              im.paste(rgba, (cx - r, cy - r), rgba)
+
+
+          def coracao(d, cx, cy, s, fill):
+              pts = []
+              for i in range(200):
+                  t = i / 200 * 2 * math.pi
+                  pts.append((cx + 16 * math.sin(t) ** 3 * s,
+                              cy - (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) * s))
+              d.polygon(pts, fill=fill)
+
+
+          def icone(im, ic):
+              d = ImageDraw.Draw(im); k = ic.get("k", "nada")
+              if k == "sol":
+                  esfera(im, CX, CY, 300, (255, 215, 120), (200, 120, 20))
+              elif k == "venus":
+                  esfera(im, CX, CY, 280, (235, 190, 110), (130, 70, 20))
+              elif k == "marte":
+                  esfera(im, CX, CY, 280, (205, 100, 60), (110, 40, 20))
+              elif k == "jupiter":
+                  esfera(im, CX, CY, 320, (225, 175, 120), (120, 70, 30), bandas=0.2)
+                  d = ImageDraw.Draw(im); d.ellipse([CX + 40, CY + 90, CX + 170, CY + 160], fill=(190, 70, 55))
+              elif k == "netuno":
+                  esfera(im, CX, CY, 280, (70, 110, 230), (20, 40, 120), bandas=0.1)
+              elif k == "terra":
+                  esfera(im, CX, CY, 280, (60, 120, 220), (20, 60, 120), bandas=0.03)
+              elif k == "coracao":
+                  coracao(d, CX, CY + 10, 22, COR["rosa"])
+              elif k == "celulas":
+                  rng = np.random.default_rng(3)
+                  for _ in range(70):
+                      x = int(rng.integers(120, 780)); y = int(rng.integers(180, 880)); r = int(rng.integers(18, 55))
+                      d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 150 + int(rng.integers(0, 60)), 170), outline=(255, 220, 230), width=3)
+              elif k == "ondas":
+                  for j in range(6):
+                      pts = [(x, 330 + j * 80 + 28 * math.sin(x / 60 + j)) for x in range(100, 800, 10)]
+                      d.line(pts, fill=(80 + j * 20, 140 + j * 15, 235), width=14)
+              elif k == "lampada":
+                  esfera(im, CX, CY - 50, 200, (255, 225, 130), (200, 150, 30))
+                  d = ImageDraw.Draw(im)
+                  d.rounded_rectangle([CX - 110, CY + 150, CX + 110, CY + 250], 25, fill=(150, 150, 165))
+                  d.rounded_rectangle([CX - 70, CY + 250, CX + 70, CY + 320], 25, fill=(120, 120, 140))
+              elif k == "barras":
+                  itens = ic["itens"]; mx = max(v for _, v, _ in itens)
+                  n = len(itens); bloco = 50 + 90; total = n * bloco + (n - 1) * 60; y = (H - total) // 2
+                  for rot, v, cor in itens:
+                      f = font(40)
+                      while d.textlength(rot, font=f) > 740 and f.size > 24:
+                          f = font(f.size - 2)
+                      d.text((100, y), rot, font=f, fill=COR[cor])
+                      w = max(int(720 * v / mx), 24)
+                      d.rounded_rectangle([100, y + 56, 100 + w, y + 140], 28, fill=COR[cor])
+                      y += bloco + 60
+
+
+          def texto(d, blocos):
+              alt = sum(len(l) * (t + 14) + 30 for l, t, _ in blocos)
+              y = max((H - alt) // 2 - 20, 80)
+              for linhas, tam, cor in blocos:
+                  for l in linhas:
+                      s = tam
+                      while d.textlength(l, font=font(s)) > 940 and s > 24:
+                          s -= 4
+                      f = font(s)
+                      d.text((TX - d.textlength(l, font=f) / 2, y), l, font=f, fill=COR[cor])
+                      y += tam + 14
+                  y += 30
+
+
+          def cena(c):
+              im = bg(); icone(im, c.get("icone", {"k": "nada"}))
+              d = ImageDraw.Draw(im); texto(d, c["texto"])
+              f = font(30); t = "curiosidades de ciência"
+              d.text(((W - d.textlength(t, font=f)) / 2, 1020), t, font=f, fill=COR["suave"])
+              return im
+
+
+          def C(fala, icone, *texto):
+              return {"fala": fala, "icone": icone, "texto": list(texto)}
+
+
+          def B(*itens):
+              return {"k": "barras", "itens": list(itens)}
+
+
+          FIM = C("Se você gostou, segue o canal para mais curiosidades de ciência. E até o próximo vídeo!",
+                  {"k": "coracao"}, [["Gostou?"], 150, "ouro"], [["Segue o canal", "para mais curiosidades", "de ciência"], 84, "branco"])
+          PERG = lambda ic: C("Qual desses fatos mais te surpreendeu? Conta aqui nos comentários.", ic,
+                              [["Qual fato mais", "te surpreendeu?"], 110, "ouro"], [["Conta nos comentários"], 64, "branco"])
+
+          # ---------------------------------------------------------------------------
+          # FILA DE VÍDEOS LONGOS (um por semana). Pega o primeiro que ainda não foi publicado.
+          # ---------------------------------------------------------------------------
+          ASSUNTOS = [
+           {"slug": "sistema-solar", "titulo": "5 fatos incríveis sobre o Sistema Solar 🪐",
+            "descricao": "Cinco fatos sobre o Sistema Solar que parecem mentira, mas são verdade: o tamanho do Sol, o planeta mais quente, o maior vulcão, o gigante Júpiter e os ventos de Netuno.\n\nFonte: NASA Solar System Exploration.",
+            "tags": ["sistema solar", "planetas", "astronomia", "espaço"],
+            "cenas": [
+             C("Hoje vamos fazer uma viagem pelo Sistema Solar, com cinco fatos que parecem mentira, mas são verdade.", {"k": "sol"},
+               [["5 FATOS", "INCRÍVEIS SOBRE O"], 100, "branco"], [["SISTEMA SOLAR"], 120, "ouro"]),
+             C("Primeiro: o Sol é gigantesco. Ele concentra noventa e nove vírgula oitenta e seis por cento de toda a massa do Sistema Solar.", {"k": "sol"},
+               [["FATO 1"], 70, "suave"], [["O SOL"], 150, "ouro"], [["99,86% da massa"], 76, "branco"]),
+             C("Isso quer dizer que todo o resto, os planetas, as luas, os asteroides e os cometas, divide só zero vírgula catorze por cento.", B(["Sol 99,86%", 99.86, "ouro"], ["Todo o resto 0,14%", 0.14, "azul"]),
+               [["Todo o resto", "divide só"], 80, "branco"], [["0,14%"], 190, "azul"]),
+             C("E dentro do Sol cabem mais de um milhão de Terras.", {"k": "sol"},
+               [["Cabem mais de"], 76, "branco"], [["1 milhão"], 170, "ouro"], [["de Terras no Sol"], 76, "branco"]),
+             C("Segundo fato: o planeta mais quente não é o mais perto do Sol.", {"k": "venus"},
+               [["FATO 2"], 70, "suave"], [["O MAIS QUENTE", "NÃO É O MAIS", "PERTO DO SOL"], 90, "ouro"]),
+             C("Mercúrio é o mais próximo, mas Vênus é mais quente, com cerca de quatrocentos e sessenta e cinco graus Celsius.", B(["Vênus 465 °C", 465, "ouro"], ["Mercúrio, no máximo 430 °C", 430, "azul"]),
+               [["Vênus:"], 76, "branco"], [["465 °C"], 170, "ouro"]),
+             C("O motivo é o efeito estufa. A atmosfera de Vênus é cheia de gás carbônico e prende o calor, como um cobertor.", {"k": "venus"},
+               [["A atmosfera prende", "o calor como", "um cobertor"], 84, "branco"]),
+             C("Terceiro fato: Marte tem o maior vulcão conhecido do Sistema Solar, o Monte Olimpo.", {"k": "marte"},
+               [["FATO 3"], 70, "suave"], [["O MONTE OLIMPO"], 100, "ouro"], [["O maior vulcão", "do Sistema Solar"], 70, "branco"]),
+             C("Ele tem cerca de vinte e dois quilômetros de altura, quase duas vezes e meia a altura do Monte Everest.", B(["Monte Olimpo 22 km", 22, "ouro"], ["Everest 8,8 km", 8.8, "azul"]),
+               [["Quase"], 76, "branco"], [["2,5x"], 190, "ouro"], [["a altura do Everest"], 70, "branco"]),
+             C("E ele é largo, com cerca de seiscentos quilômetros de uma ponta à outra.", {"k": "marte"},
+               [["Cerca de"], 76, "branco"], [["600 km"], 170, "ouro"], [["de largura"], 76, "branco"]),
+             C("Quarto fato: Júpiter é um gigante de verdade.", {"k": "jupiter"},
+               [["FATO 4"], 70, "suave"], [["JÚPITER"], 150, "ouro"], [["Um gigante de verdade"], 70, "branco"]),
+             C("Ele tem mais que o dobro da massa de todos os outros planetas juntos.", {"k": "jupiter"},
+               [["Mais que o dobro"], 80, "branco"], [["da massa de todos"], 80, "branco"], [["os outros planetas"], 80, "ouro"]),
+             C("E a Grande Mancha Vermelha é uma tempestade maior que a Terra, que é observada há mais de cento e cinquenta anos.", {"k": "jupiter"},
+               [["A Grande Mancha", "Vermelha"], 90, "rosa"], [["Tempestade maior", "que a Terra"], 70, "branco"]),
+             C("Quinto e último fato: em Netuno, estão os ventos mais rápidos do Sistema Solar.", {"k": "netuno"},
+               [["FATO 5"], 70, "suave"], [["NETUNO"], 150, "azul"], [["Os ventos mais rápidos", "do Sistema Solar"], 70, "branco"]),
+             C("Eles passam de dois mil quilômetros por hora, muito mais que os furacões mais fortes da Terra, que passam dos duzentos e cinquenta.", B(["Netuno 2.100 km/h", 2100, "azul"], ["Furacão forte 250 km/h", 250, "ouro"]),
+               [["Mais de"], 76, "branco"], [["2.000 km/h"], 130, "azul"]),
+             PERG({"k": "sol"}), FIM]},
+
+           {"slug": "corpo-humano", "titulo": "5 fatos incríveis sobre o corpo humano 🧠",
+            "descricao": "Cinco fatos sobre o corpo humano: o número de células, as células que trocamos todo dia, o coração que não para, o DNA esticado e a pele.\n\nFontes: Smithsonian Magazine e National Geographic (estimativa de 37,2 trilhões de células).",
+            "tags": ["corpo humano", "ciência", "curiosidades", "biologia"],
+            "cenas": [
+             C("Hoje vamos descobrir cinco fatos incríveis sobre o corpo humano, aquele que você carrega todo dia e talvez não conheça tão bem.", {"k": "coracao"},
+               [["5 FATOS", "INCRÍVEIS SOBRE O"], 100, "branco"], [["CORPO HUMANO"], 110, "ouro"]),
+             C("Primeiro: o seu corpo tem cerca de trinta e sete trilhões de células.", {"k": "celulas"},
+               [["FATO 1"], 70, "suave"], [["37 trilhões"], 150, "ouro"], [["de células"], 80, "branco"]),
+             C("É um número tão grande que, se você contasse uma célula por segundo, levaria mais de um milhão de anos.", {"k": "celulas"},
+               [["Contando uma por", "segundo, levaria"], 76, "branco"], [["1 milhão"], 170, "ouro"], [["de anos"], 76, "branco"]),
+             C("Segundo: todo dia, o seu corpo troca bilhões de células velhas por células novas.", {"k": "celulas"},
+               [["FATO 2"], 70, "suave"], [["Todo dia, bilhões", "de células são", "substituídas"], 84, "ouro"]),
+             C("Por isso você está sempre se renovando, mesmo sem perceber.", {"k": "celulas"},
+               [["Você está sempre", "se renovando"], 90, "branco"]),
+             C("Terceiro: o coração bate cerca de cem mil vezes por dia, sem descansar.", {"k": "coracao"},
+               [["FATO 3"], 70, "suave"], [["100 mil"], 170, "rosa"], [["batidas por dia"], 76, "branco"]),
+             C("E, a cada dia, ele bombeia milhares de litros de sangue pelo corpo.", {"k": "coracao"},
+               [["Milhares de litros", "de sangue por dia"], 84, "branco"]),
+             C("Quarto: dentro de cada célula, o seu DNA, se fosse esticado, teria cerca de dois metros.", {"k": "celulas"},
+               [["FATO 4"], 70, "suave"], [["O DNA de cada", "célula esticado"], 80, "branco"], [["tem 2 metros"], 110, "ouro"]),
+             C("E ele cabe dentro de uma célula minúscula, que você só consegue ver com microscópio.", {"k": "celulas"},
+               [["Cabe numa célula que", "só se vê no microscópio"], 76, "branco"]),
+             C("Quinto: a pele é o maior órgão do corpo, com quase dois metros quadrados.", {"k": "lampada"},
+               [["FATO 5"], 70, "suave"], [["A PELE"], 150, "ouro"], [["O maior órgão", "do corpo"], 76, "branco"]),
+             C("Ela protege você de germes, ajuda a controlar a temperatura e ainda sente o toque, o calor e a dor.", {"k": "lampada"},
+               [["Protege, controla a", "temperatura e sente", "o toque"], 76, "branco"]),
+             PERG({"k": "coracao"}), FIM]},
+
+           {"slug": "oceano", "titulo": "5 fatos incríveis sobre o oceano 🌊",
+            "descricao": "Cinco fatos sobre o oceano: o quanto ele cobre a Terra, o quanto ainda é inexplorado, a fossa mais profunda, o oxigênio que ele produz e a velocidade do som na água.\n\nFonte: NOAA Ocean Exploration.",
+            "tags": ["oceano", "mar", "ciência", "curiosidades"],
+            "cenas": [
+             C("Hoje vamos mergulhar em cinco fatos incríveis sobre o oceano, o lugar mais misterioso do nosso planeta.", {"k": "ondas"},
+               [["5 FATOS", "INCRÍVEIS SOBRE O"], 100, "branco"], [["OCEANO"], 150, "azul"]),
+             C("Primeiro: o oceano cobre cerca de setenta e um por cento da superfície da Terra.", {"k": "terra"},
+               [["FATO 1"], 70, "suave"], [["71%"], 200, "azul"], [["da Terra é oceano"], 76, "branco"]),
+             C("Por isso, o nosso planeta poderia se chamar Oceano, e não Terra.", {"k": "terra"},
+               [["Mais água", "do que terra"], 100, "branco"]),
+             C("Segundo: mais de oitenta por cento do oceano ainda não foi mapeado nem explorado.", {"k": "ondas"},
+               [["FATO 2"], 70, "suave"], [["Mais de 80%"], 130, "ouro"], [["ainda não foi", "explorado"], 80, "branco"]),
+             C("Sabemos mais sobre a superfície da Lua do que sobre o fundo do mar.", {"k": "ondas"},
+               [["Conhecemos melhor", "a superfície da Lua"], 84, "branco"]),
+             C("Terceiro: o ponto mais profundo, a Fossa das Marianas, passa de dez mil e novecentos metros.", B(["Fossa das Marianas 10.900 m", 10900, "azul"], ["Monte Everest 8.850 m", 8850, "ouro"]),
+               [["FATO 3"], 70, "suave"], [["10.900 m"], 140, "azul"], [["de profundidade"], 70, "branco"]),
+             C("Se você colocasse o Monte Everest lá no fundo, o topo dele ainda ficaria a mais de dois quilômetros debaixo d'água.", B(["Fossa das Marianas 10.900 m", 10900, "azul"], ["Monte Everest 8.850 m", 8850, "ouro"]),
+               [["O Everest ainda", "ficaria a mais de"], 76, "branco"], [["2 km"], 160, "ouro"], [["debaixo d'água"], 70, "branco"]),
+             C("Quarto: o oceano produz pelo menos metade do oxigênio que a gente respira.", {"k": "ondas"},
+               [["FATO 4"], 70, "suave"], [["Pelo menos"], 76, "branco"], [["METADE"], 170, "verde"], [["do oxigênio que", "respiramos"], 70, "branco"]),
+             C("Boa parte vem de organismos minúsculos que vivem na superfície e fazem fotossíntese, o plâncton.", {"k": "ondas"},
+               [["Quem faz isso é o", "plâncton, organismos", "minúsculos"], 76, "branco"]),
+             C("Quinto: o som viaja mais de quatro vezes mais rápido na água do que no ar.", B(["Na água 1.500 m/s", 1500, "azul"], ["No ar 343 m/s", 343, "ouro"]),
+               [["FATO 5"], 70, "suave"], [["Mais de"], 76, "branco"], [["4x"], 190, "azul"], [["mais rápido na água"], 70, "branco"]),
+             C("É por isso que as baleias conseguem se comunicar a distâncias enormes debaixo d'água.", {"k": "ondas"},
+               [["Baleias conversam", "a longas distâncias"], 84, "branco"]),
+             PERG({"k": "ondas"}), FIM]},
+          ]
+
+
+          def run(cmd, **kw):
+              subprocess.run(cmd, check=True, **kw)
+
+
+          def duracao(p):
+              return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                                    "-of", "csv=p=0", p]).decode().strip())
+
+
+          def narrar(texto, saida):
+              if os.environ.get("STUB_TTS"):
+                  n = len(texto.split()); sr = 22050
+                  with wave.open(saida, "w") as w:
+                      w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+                      w.writeframes(np.zeros(int(sr * 0.38 * n), dtype="int16").tobytes())
+                  return
+              run(["python3", "-m", "piper", "--model", "pt_BR-faber-medium.onnx", "--output_file", saida],
+                  input=texto.encode())
+
+
+          def musica(total, saida):
+              sr = 44100; t = np.arange(int(sr * total)) / sr
+              acordes = [(110, 164.8, 220), (98, 146.8, 196), (87.3, 130.8, 174.6), (98, 146.8, 196)]
+              n = 8; sig = np.zeros_like(t)
+              for i in range(n):
+                  ch = acordes[i % 4]; a, b = i * total / n, (i + 1) * total / n
+                  seg = (t >= a) & (t < b); env = np.clip(np.minimum((t - a) / 2, (b - t) / 2), 0, 1)
+                  for f in ch:
+                      sig += seg * env * np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.2 * t)) * 0.12
+              sig *= np.clip(np.minimum(t / 2, (total - t) / 2), 0, 1)
+              with wave.open(saida, "w") as w:
+                  w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+                  w.writeframes((sig / np.abs(sig).max() * 0.5 * 32767).astype("int16").tobytes())
+
+
+          def montar(a):
+              os.makedirs("tmp", exist_ok=True); lista = []
+              for i, c in enumerate(a["cenas"], 1):
+                  wav, png, mp4 = f"tmp/n{i}.wav", f"tmp/c{i}.png", f"tmp/c{i}.mp4"
+                  narrar(c["fala"], wav)
+                  dur = round(duracao(wav) + 1.0, 2); frames = int(dur * 30)
+                  cena(c).save(png)
+                  zoom = (f"scale=3840:2160,zoompan=z='1+0.0003*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+                          f":d={frames}:s=1920x1080:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={dur - 0.4}:d=0.4")
+                  run(["ffmpeg", "-y", "-loglevel", "error", "-i", png, "-i", wav,
+                       "-vf", zoom, "-af", f"adelay=350|350,apad,atrim=duration={dur}",
+                       "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", "30",
+                       "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
+                  lista.append(f"file 'c{i}.mp4'")
+              open("tmp/lista.txt", "w").write("\n".join(lista))
+              run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "tmp/lista.txt", "-c", "copy", "tmp/base.mp4"])
+              total = duracao("tmp/base.mp4"); musica(total, "tmp/musica.wav")
+              run(["ffmpeg", "-y", "-loglevel", "error", "-i", "tmp/base.mp4", "-i", "tmp/musica.wav",
+                   "-filter_complex", "[1:a]volume=0.18[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]",
+                   "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "video.mp4"])
+              open("titulo.txt", "w", encoding="utf-8").write(a["titulo"])
+              open("descricao.txt", "w", encoding="utf-8").write(
+                  a["descricao"] + "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades")
+              open("slug.txt", "w").write("longo-" + a["slug"])
+              print("pronto:", a["slug"], round(total, 1), "segundos")
+
+
+          def ja_publicados():
+              if os.environ.get("STUB_TTS"):
+                  return set(filter(None, os.environ.get("JA_FEITOS", "").split(",")))
+              out = subprocess.check_output(["gh", "release", "list", "--repo", os.environ["GITHUB_REPOSITORY"],
+                                             "--limit", "300", "--json", "tagName", "-q", ".[].tagName"]).decode().split()
+              return {t.replace("longo-", "", 1) for t in out if t.startswith("longo-")}
+
+
+          if __name__ == "__main__":
+              feitos = ja_publicados()
+              fila = [a for a in ASSUNTOS if a["slug"] not in feitos]
+              if os.environ.get("SO_ESTE"):
+                  fila = [a for a in ASSUNTOS if a["slug"] == os.environ["SO_ESTE"]]
+              if not fila:
+                  print("A fila de vídeos longos acabou. Peça novos assuntos para o Claude.")
+              else:
+                  montar(fila[0])
+          PY
+      - name: Publicar o vídeo num link público
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f video.mp4 ]; then echo "Nada para publicar (fila vazia)."; exit 0; fi
+          SLUG=$(cat slug.txt)
+          gh release create "$SLUG" video.mp4 --repo "${{ github.repository }}" --title "$(cat titulo.txt)" --notes-file descricao.txt
+          echo "Link: ${{ github.server_url }}/${{ github.repository }}/releases/download/$SLUG/video.mp4"
