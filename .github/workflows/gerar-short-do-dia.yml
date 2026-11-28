@@ -2,7 +2,7 @@ name: Gerar Short do dia
 on:
   workflow_dispatch:
   schedule:
-    - cron: - cron: '0 15 * * 6'
+    - cron: '0 15 * * 6'
 jobs:
   short:
     runs-on: ubuntu-latest
