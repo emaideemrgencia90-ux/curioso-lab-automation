@@ -58,3 +58,124 @@
 - Às vezes, rochas presas ao longo de uma falha acumulam tensão.
 - Quando essa tensão é liberada, a energia se propaga em forma de ondas sísmicas.
 - É esse movimento que sentimos como um terremoto.
+
+## 11 · Por que o gelo flutua na água?
+- A maioria das substâncias fica mais densa quando congela, mas a água é uma exceção.
+- Ao formar gelo, suas moléculas se organizam em uma estrutura mais aberta.
+- Isso faz o gelo ocupar mais espaço e ficar menos denso que a água líquida.
+- Por isso lagos congelam primeiro na superfície, enquanto a água abaixo pode continuar líquida.
+
+## 12 · O que faz o trovão?
+- Um raio aquece o ar ao seu redor de forma extremamente rápida.
+- O ar se expande de repente e produz uma onda de pressão.
+- Essa onda chega aos nossos ouvidos como o som do trovão.
+- É por isso que primeiro vemos o relâmpago e depois ouvimos o trovão.
+
+## 13 · Por que o deserto esfria tanto à noite?
+- Muitos desertos têm pouca umidade e poucas nuvens.
+- Durante o dia, o solo pode aquecer bastante com a luz solar.
+- À noite, o calor escapa mais facilmente para a atmosfera.
+- Por isso alguns desertos apresentam uma grande diferença entre as temperaturas do dia e da noite.
+
+## 14 · De onde vem o cheiro de chuva?
+- Aquele cheiro que aparece quando começa a chover tem até nome: petricor.
+- Parte dele vem de óleos liberados por plantas e de compostos produzidos por microrganismos do solo.
+- As gotas de chuva ajudam a espalhar essas moléculas pelo ar.
+- É uma mistura de química, solo e atmosfera.
+
+## 15 · Como uma nuvem se forma?
+- O Sol aquece a água de rios, lagos e oceanos, fazendo parte dela evaporar.
+- O ar úmido sobe e esfria conforme a pressão diminui.
+- O vapor se condensa em pequenas gotículas ao redor de partículas suspensas no ar.
+- Milhões dessas gotículas juntas formam uma nuvem.
+
+## 16 · O que causa as marés?
+- A gravidade da Lua puxa os oceanos e contribui para formar as marés.
+- O Sol também influencia esse movimento, embora esteja muito mais distante.
+- A combinação das forças gravitacionais e do movimento da Terra produz ciclos de maré.
+- Por isso o nível do mar sobe e desce ao longo do dia.
+
+## 17 · Como um vulcão entra em erupção?
+- Debaixo da superfície terrestre, rochas podem derreter e formar magma.
+- Esse material pode acumular gases e pressão em câmaras subterrâneas.
+- Quando o magma encontra caminhos para subir, pode alcançar a superfície.
+- A erupção libera lava, gases e outros materiais vulcânicos.
+
+## 18 · O que é o El Niño?
+- El Niño é um fenômeno climático ligado ao aquecimento anormal de partes do Oceano Pacífico equatorial.
+- Esse aquecimento altera a circulação da atmosfera.
+- Os efeitos podem mudar padrões de chuva e temperatura em várias regiões do planeta.
+- A intensidade e os impactos variam de um evento para outro.
+
+## 19 · Por que o vento muda de direção?
+- O vento acontece porque o ar se movimenta de regiões de maior pressão para regiões de menor pressão.
+- O aquecimento desigual da superfície ajuda a criar essas diferenças de pressão.
+- A rotação da Terra também desvia os movimentos do ar em grandes escalas.
+- Por isso os ventos formam padrões complexos pelo planeta.
+
+## 20 · Como surge um arco-íris?
+- A luz do Sol parece branca, mas contém várias cores.
+- Quando entra em uma gota de água, a luz muda de direção e se separa em diferentes cores.
+- Parte da luz reflete dentro da gota antes de sair novamente.
+- Milhões de gotas podem formar o arco colorido que vemos no céu.
+
+## 21 · Como os recifes de coral são construídos?
+- Corais são animais marinhos que vivem em colônias.
+- Muitos deles produzem estruturas rígidas de carbonato de cálcio.
+- Ao longo de muitas gerações, essas estruturas podem formar recifes enormes.
+- Os recifes abrigam uma grande diversidade de vida marinha.
+
+## 22 · Por que a água do oceano se movimenta?
+- Ventos ajudam a empurrar a água na superfície dos oceanos.
+- Diferenças de temperatura e salinidade também criam correntes em profundidade.
+- A rotação da Terra influencia a direção desses movimentos.
+- As correntes transportam calor e ajudam a regular o clima.
+
+## 23 · Como uma geleira consegue se mover?
+- Uma geleira é uma enorme massa de gelo acumulada ao longo de muitos anos.
+- Sob seu próprio peso, o gelo pode se deformar lentamente e deslizar sobre o terreno.
+- Esse movimento transporta rochas e modifica a paisagem.
+- Mesmo parecendo imóvel, uma geleira está sempre mudando.
+
+## 24 · De onde vem o campo magnético da Terra?
+- No interior da Terra existe um núcleo externo formado principalmente por ferro e níquel líquidos.
+- O movimento desse material condutor ajuda a gerar correntes elétricas.
+- Essas correntes produzem o campo magnético terrestre.
+- Ele também ajuda a proteger nosso planeta de partículas carregadas vindas do espaço.
+
+## 25 · Por que alguns lugares têm dias que duram meses?
+- O eixo da Terra é inclinado em relação ao plano de sua órbita.
+- Durante parte do ano, regiões próximas aos polos ficam voltadas para o Sol.
+- Dentro dos círculos polares, o Sol pode permanecer acima do horizonte por 24 horas ou mais.
+- Esse fenômeno é chamado de sol da meia-noite.
+
+## 26 · Como o deserto do Saara influencia a Amazônia?
+- Ventos podem transportar poeira do Saara por milhares de quilômetros sobre o Oceano Atlântico.
+- Essa poeira contém minerais, incluindo fósforo.
+- Parte desse material chega à América do Sul e pode contribuir com nutrientes para os ecossistemas.
+- É uma conexão natural entre regiões muito distantes do planeta.
+
+## 27 · Como as cavernas se formam?
+- Muitas cavernas surgem quando a água da chuva absorve gás carbônico e fica levemente ácida.
+- Essa água pode dissolver lentamente rochas como o calcário.
+- Com milhares ou milhões de anos, pequenas fissuras podem virar grandes galerias.
+- Algumas cavernas também desenvolvem estalactites e estalagmites.
+
+## 28 · Por que as dunas mudam de lugar?
+- O vento consegue levantar e empurrar grãos de areia.
+- Quando esses grãos se acumulam, formam pequenas encostas e dunas.
+- Com o vento constante, a areia continua sendo transportada e a duna pode migrar.
+- Algumas paisagens desérticas estão sempre mudando, mesmo sem chuva.
+
+## 29 · O que acontece quando uma placa tectônica mergulha sob outra?
+- Em algumas regiões, duas placas tectônicas se encontram e uma delas mergulha lentamente sob a outra.
+- Esse processo é chamado de subducção.
+- Ele pode provocar terremotos e alimentar a formação de vulcões.
+- Também ajuda a reciclar materiais da superfície para o interior da Terra.
+
+## 30 · Por que o oceano profundo é tão escuro?
+- A luz do Sol é absorvida pela água e diminui rapidamente com a profundidade.
+- Abaixo de certas regiões, quase nenhuma luz solar consegue chegar.
+- Muitos animais dessas zonas desenvolveram sentidos e adaptações especiais para viver no escuro.
+- O fundo do oceano abriga ecossistemas muito diferentes dos que vemos na superfície.
+
