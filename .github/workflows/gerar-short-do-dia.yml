@@ -278,12 +278,20 @@ jobs:
                                                    int(y + (1 - ease(k)) * 40 - out * 30 + (FS * 1.45 - im.height) / 2)))
                   p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
               p.stdin.close(); p.wait()
+              if bgp:
+                  bgp.stdout.close()
+                  bgp.terminate()
+                  bgp.wait()
+              arquivo = f"saida/{nome}.mp4"
+              if not os.path.exists(arquivo) or os.path.getsize(arquivo) < 100000:
+                  raise RuntimeError("Vídeo final ausente ou menor que 100 KB")
               print("pronto:", nome, round(TOTAL, 1), "s")
-              desc = f"{titulo}: uma das grandes descobertas da humanidade.\n\n#shorts #curiosidades #descobertas #ciencia #historia"
+              fonte = ("\n\nCrédito do clipe: " + credito_fundo) if credito_fundo else ""
+              desc = f"{titulo}.\n\nCuriosidades sobre a Terra, explicadas de forma simples.{fonte}\n\n#shorts #curiosidades #terra #ciencia"
               with open("saida/lista.tsv", "a", encoding="utf-8") as f:
-                  f.write(f"{nome}\t{titulo}: a descoberta que mudou tudo #shorts\t{desc.replace(chr(10), chr(92) + 'n')}\n")
+                  f.write(f"{nome}\t{titulo} #shorts\t{desc.replace(chr(10), chr(92) + 'n')}\n")
               with open("saida/titulos.txt", "a", encoding="utf-8") as f:
-                  f.write(f"{nome}.mp4\nTÍTULO: {titulo}: a descoberta que mudou tudo #shorts\nDESCRIÇÃO: {desc}\n\n")
+                  f.write(f"{nome}.mp4\nTÍTULO: {titulo} #shorts\nDESCRIÇÃO: {desc}\n\n")
 
           if INICIO and FIM:
               alvos = list(range(int(INICIO), int(FIM) + 1))
