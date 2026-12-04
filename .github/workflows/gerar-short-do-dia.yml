@@ -1,5 +1,7 @@
 name: Gerar Shorts com voz (roteiros)
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '0 15 * * *'
   workflow_dispatch:
@@ -146,7 +148,7 @@ jobs:
               busca = next((v for k, v in TERMOS.items() if k in termo), titulo + " nature")
               params = urllib.parse.urlencode({
                   "action":"query", "generator":"search", "gsrsearch":"filetype:video " + busca,
-                  "gsrnamespace":6, "gsrlimit":12, "prop":"imageinfo", "iiprop":"url|extmetadata",
+                  "gsrnamespace":6, "gsrlimit":12, "prop":"imageinfo", "iiprop":"url|mime|size|extmetadata", "iiextmetadatafilter":"LicenseShortName|Artist",
                   "format":"json", "origin":"*"
               })
               req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + params,
