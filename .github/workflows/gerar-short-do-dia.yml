@@ -40,7 +40,8 @@ jobs:
           FIM: ${{ inputs.fim }}
         run: |
           cat > gerar_shorts.py <<'PYEOF'
-          import os, re, wave, subprocess, math, random, unicodedata
+          import os, re, wave, subprocess, math, random, unicodedata, json, html
+          import urllib.parse, urllib.request
           import numpy as np
           from PIL import Image, ImageDraw, ImageFont
 
@@ -72,7 +73,7 @@ jobs:
               "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
               "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
               if os.path.exists(f) and os.path.getsize(f) > 50000)
-          FS = 64
+          FS = 48
           font = ImageFont.truetype(FONT, FS)
           YEL, WHT, DARK = (255, 214, 10), (245, 245, 250), (20, 20, 30)
           def plain(s): return s.replace("*", "")
@@ -121,7 +122,89 @@ jobs:
                   im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
               return im
 
-          # ---------- 4. fundo e partículas ----------
+          # ---------- 4. clipes gratuitos com licença verificada ----------
+          TERMOS = {
+              "pôr do sol": "sunset timelapse", "atacama": "Atacama desert",
+              "terra não é": "planet Earth from space", "auroras": "aurora borealis",
+              "antártida": "Antarctica ice", "estações do ano": "Earth seasons",
+              "oceano": "ocean underwater", "montanha": "mountain landscape",
+              "lagos": "pink lake", "terremoto": "earthquake ground",
+              "gelo": "ice water", "trovão": "lightning storm", "deserto": "desert landscape",
+              "chuva": "rain drops", "nuvem": "cloud formation", "marés": "ocean tide",
+              "vulcão": "volcano eruption", "el niño": "Pacific ocean waves",
+              "vento": "wind storm", "arco-íris": "rainbow sky", "coral": "coral reef underwater",
+              "correntes": "ocean currents", "geleira": "glacier ice", "campo magnético": "aurora Earth",
+              "polos": "polar landscape midnight sun", "saara": "Sahara desert",
+              "cavernas": "limestone cave", "dunas": "sand dunes", "placa tectônica": "tectonic plates",
+              "oceano profundo": "deep ocean underwater"
+          }
+          def texto_limpo(v):
+              return html.unescape(re.sub(r"<[^>]+>", "", str(v or ""))).strip()
+          def baixar_fundo(titulo, pasta):
+              termo = titulo.lower()
+              busca = next((v for k, v in TERMOS.items() if k in termo), titulo + " nature")
+              params = urllib.parse.urlencode({
+                  "action":"query", "generator":"search", "gsrsearch":"filetype:video " + busca,
+                  "gsrnamespace":6, "gsrlimit":12, "prop":"imageinfo", "iiprop":"url|extmetadata",
+                  "format":"json", "origin":"*"
+              })
+              req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + params,
+                  headers={"User-Agent":"TerraShortsAutomation/1.0 (video creation; contact: repository owner)"})
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as resp:
+                      dados = json.loads(resp.read().decode("utf-8"))
+              except Exception as e:
+                  print("Wikimedia indisponível; usando fundo alternativo:", str(e)[:160])
+                  return None, ""
+              paginas = list((dados.get("query",{}).get("pages",{})).values())
+              candidatos = []
+              for pg in paginas:
+                  info = (pg.get("imageinfo") or [{}])[0]
+                  meta = info.get("extmetadata",{})
+                  lic = texto_limpo((meta.get("LicenseShortName") or {}).get("value"))
+                  low = lic.lower()
+                  permitido = ("public domain" in low or "cc0" in low or
+                               ("cc by" in low and "sa" not in low and "nc" not in low and "nd" not in low))
+                  if not permitido or not str(info.get("mime","")).startswith("video/"):
+                      continue
+                  if int(info.get("width",0) or 0) < 640 or int(info.get("height",0) or 0) < 360:
+                      continue
+                  url = info.get("url","")
+                  if url: candidatos.append((pg,info,meta,lic))
+              for pg,info,meta,lic in candidatos:
+                  url = info["url"]
+                  ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower()
+                  if ext not in (".webm",".ogv",".mp4",".mov"):
+                      continue
+                  destino = os.path.join(pasta,"fundo"+ext)
+                  try:
+                      req = urllib.request.Request(url,headers={"User-Agent":"TerraShortsAutomation/1.0"})
+                      with urllib.request.urlopen(req,timeout=40) as resp:
+                          tamanho = int(resp.headers.get("Content-Length",0) or 0)
+                          if tamanho > 45*1024*1024: continue
+                          total = 0
+                          with open(destino,"wb") as out:
+                              while True:
+                                  bloco = resp.read(1024*1024)
+                                  if not bloco: break
+                                  total += len(bloco)
+                                  if total > 45*1024*1024: raise ValueError("arquivo muito grande")
+                                  out.write(bloco)
+                      subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","csv=p=0",destino],check=True,stdout=subprocess.DEVNULL)
+                      autor = texto_limpo((meta.get("Artist") or {}).get("value")) or "autor não informado"
+                      nome = pg.get("title","").replace("File:","")
+                      pagina = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(nome.replace(" ","_"))
+                      credito = f"{nome} — {autor} — {lic} — {pagina}"
+                      print("clipe licenciado selecionado:", credito)
+                      return destino, credito
+                  except Exception as e:
+                      try: os.remove(destino)
+                      except OSError: pass
+                      print("clipe descartado:", str(e)[:120])
+              print("Nenhum clipe compatível encontrado; usando fundo alternativo.")
+              return None, ""
+
+          # ---------- 5. fundo alternativo ----------
           yy = np.linspace(0, 1, H)[:, None, None]
           bg = ((np.array([10, 12, 30]) * (1 - yy) + np.array([40, 16, 60]) * yy) * np.ones((H, W, 3))).astype(np.uint8)
           random.seed(4)
@@ -132,6 +215,7 @@ jobs:
           def gerar(num, titulo, SENTENCES):
               nome = f"short-{num:02d}-{slug(titulo)}"
               wdir = f"tmp_{num:02d}"; os.makedirs(wdir, exist_ok=True)
+              video_fundo, credito_fundo = baixar_fundo(titulo, wdir)
               durs = []
               for i, s in enumerate(SENTENCES):
                   out = f"{wdir}/s{i}.wav"
@@ -155,16 +239,29 @@ jobs:
                   starts.append(t); t += d_ + GAP
               TOTAL = t + 0.6
               LAY = [layout(s) for s in SENTENCES]
+              bgp = None
+              if video_fundo:
+                  bgcmd = ["ffmpeg","-v","error","-stream_loop","-1","-i",video_fundo,
+                           "-vf",f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},eq=brightness=-0.28:saturation=0.88,boxblur=1:1",
+                           "-an","-t",f"{TOTAL:.2f}","-f","rawvideo","-pix_fmt","rgb24","pipe:1"]
+                  bgp = subprocess.Popen(bgcmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
               cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                      "-r", str(FPS), "-i", "-", "-i", f"{wdir}/narracao.wav", "-c:v", "libx264", "-pix_fmt", "yuv420p",
                      "-crf", "20", "-c:a", "aac", "-b:a", "128k", "-t", f"{TOTAL:.2f}", f"saida/{nome}.mp4"]
               p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
               for fi in range(int(TOTAL * FPS)):
                   t = fi / FPS
-                  img = Image.fromarray(bg).convert("RGBA"); d = ImageDraw.Draw(img)
-                  for (x, y, r, v, ph) in parts:
-                      y2 = (y - v * t) % H; tw = 0.5 + 0.5 * math.sin(t * 2 + ph); c = int(60 + 150 * tw)
-                      d.ellipse([x - r, y2 - r, x + r, y2 + r], fill=(c, c, 255, int(70 + 120 * tw)))
+                  raw = bgp.stdout.read(W * H * 3) if bgp else b""
+                  if len(raw) == W * H * 3:
+                      img = Image.frombytes("RGB", (W,H), raw).convert("RGBA")
+                      img.alpha_composite(Image.new("RGBA", (W,H), (4,8,20,112)))
+                  else:
+                      img = Image.fromarray(bg).convert("RGBA")
+                  d = ImageDraw.Draw(img)
+                  if not video_fundo:
+                      for (x, y, r, v, ph) in parts:
+                          y2 = (y - v * t) % H; tw = 0.5 + 0.5 * math.sin(t * 2 + ph); c = int(60 + 150 * tw)
+                          d.ellipse([x - r, y2 - r, x + r, y2 + r], fill=(c, c, 255, int(70 + 120 * tw)))
                   d.rectangle([0, H - 10, W * t / TOTAL, H], fill=YEL + (255,))
                   for si, s0 in enumerate(starts):
                       e = s0 + durs[si] + GAP
