@@ -48,21 +48,36 @@ jobs:
           def fmt(x):
               h=int(x//3600); m=int(x%3600//60); s=x%60
               return f"{h:02d}:{m:02d}:{s:06.3f}".replace(".", ",")
-          words=[len(s.split()) for s in sentences]
-          total=sum(words); t=0.0; blocks=[]
-          for i,(sentence,count) in enumerate(zip(sentences,words),1):
-              d=dur*count/total
-              blocks.append(f"{i}\n{fmt(t)} --> {fmt(t+d)}\n{sentence}\n")
-              t+=d
-          open("legenda.srt","w",encoding="utf-8").write("\n".join(blocks))
-          # Fundo 16:9 animado; as legendas ficam dentro de margens seguras.
+          # Divide a narração em blocos curtos para evitar legendas gigantes ou cortadas.
+          total_words=sum(len(s.split()) for s in sentences)
+          blocks=[]; t=0.0; idx=1
+          for sentence in sentences:
+              words=sentence.split()
+              chunks=[" ".join(words[i:i+7]) for i in range(0,len(words),7)]
+              for chunk in chunks:
+                  d=dur*len(chunk.split())/max(1,total_words)
+                  blocks.append(f"{idx}\\n{fmt(t)} --> {fmt(t+d)}\\n{chunk}\\n")
+                  t+=d; idx+=1
+          open("legenda.srt","w",encoding="utf-8").write("\\n".join(blocks))
+          # Fundo 16:9; tipografia menor e margens amplas para telas móveis.
           fundo="gradients=s=1920x1080:c0=0x06122e:c1=0x0a3a7a:c2=0x000000:speed=0.012:rate=30:duration="+str(dur)
-          estilo="subtitles=legenda.srt:force_style='FontName=DejaVu Sans,Fontsize=24,Alignment=2,MarginL=150,MarginR=150,MarginV=70,Bold=1,Outline=3,Shadow=1'"
+          estilo="subtitles=legenda.srt:force_style='FontName=DejaVu Sans,Fontsize=18,Alignment=2,MarginL=300,MarginR=300,MarginV=90,Bold=1,Outline=2,Shadow=1,WrapStyle=2'"
           subprocess.run([
               "ffmpeg","-y","-f","lavfi","-i",fundo,"-i","narracao.wav",
               "-vf",estilo,"-shortest","-c:v","libx264","-preset","veryfast",
               "-pix_fmt","yuv420p","-r","30","-c:a","aac","-b:a","192k","video.mp4"
           ],check=True)
+          if not os.path.exists("video.mp4") or os.path.getsize("video.mp4") < 500000:
+              raise SystemExit("Falha: vídeo final ausente ou pequeno demais.")
+          probe=json.loads(subprocess.check_output([
+              "ffprobe","-v","error","-show_streams","-show_format","-of","json","video.mp4"]))
+          streams=probe.get("streams",[])
+          video=next((x for x in streams if x.get("codec_type")=="video"),None)
+          audio=next((x for x in streams if x.get("codec_type")=="audio"),None)
+          if not video or not audio or video.get("width")!=1920 or video.get("height")!=1080:
+              raise SystemExit("Falha: MP4 sem áudio/vídeo ou resolução 1920x1080.")
+          if float(probe.get("format",{}).get("duration",0)) < 60:
+              raise SystemExit("Falha: duração do vídeo longo inferior a 60 segundos.")
           open("video-title.txt","w",encoding="utf-8").write(title)
           open("video-tag.txt","w",encoding="utf-8").write("short-long-"+script["id"])
           open("video-notes.txt","w",encoding="utf-8").write(
