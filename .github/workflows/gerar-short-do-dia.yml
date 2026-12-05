@@ -254,7 +254,7 @@ jobs:
               termos_titulo = [x for x in re.findall(r"[A-Za-zÀ-ÿ]{5,}", titulo.lower())
                                if x not in {"porque", "como", "sobre", "alguns", "algumas", "terra"}]
               def frase_com_destaque(s):
-                  palavras = re.findall(r"[^\\s]+", s)
+                  palavras = s.split()
                   for ix, palavra in enumerate(palavras):
                       limpa = re.sub(r"[^A-Za-zÀ-ÿ]", "", palavra).lower()
                       if limpa and limpa in termos_titulo:
