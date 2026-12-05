@@ -58,9 +58,9 @@ jobs:
               chunks=[" ".join(words[i:i+7]) for i in range(0,len(words),7)]
               for chunk in chunks:
                   d=dur*len(chunk.split())/max(1,total_words)
-                  blocks.append(f"{idx}\\n{fmt(t)} --> {fmt(t+d)}\\n{chunk}\\n")
+                  blocks.append(f"{idx}\n{fmt(t)} --> {fmt(t+d)}\n{chunk}\n")
                   t+=d; idx+=1
-          open("legenda.srt","w",encoding="utf-8").write("\\n".join(blocks))
+          open("legenda.srt","w",encoding="utf-8").write("\n".join(blocks))
           # Fundo 16:9; tipografia menor e margens amplas para telas móveis.
           fundo="gradients=s=1920x1080:c0=0x06122e:c1=0x0a3a7a:c2=0x000000:speed=0.012:rate=30:duration="+str(dur)
           estilo="subtitles=legenda.srt:force_style='FontName=DejaVu Sans,Fontsize=18,Alignment=2,MarginL=300,MarginR=300,MarginV=90,Bold=1,Outline=2,Shadow=1,WrapStyle=2'"
