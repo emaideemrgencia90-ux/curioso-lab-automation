@@ -1,6 +1,10 @@
 name: Universo Completo
 on:
+  schedule:
+    - cron: '30 12 * * *'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   universo:
     if: github.event_name == 'workflow_dispatch'
@@ -134,6 +138,13 @@ jobs:
               "-c:a", "aac", "universo-completo.mp4"], check=True)
           print("pronto: universo-completo.mp4", round(dur / 60, 2), "minutos")
           PY
+      - name: Publicar vídeo longo no GitHub
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="long-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" universo-completo.mp4 --title "Vídeo longo — Universo Completo" --notes "Vídeo longo gerado automaticamente. Upload no YouTube depende da integração configurada."
       - name: Guardar o vídeo
         uses: actions/upload-artifact@v4
         with:
