@@ -48,7 +48,7 @@ jobs:
 
           INICIO = (os.environ.get("INICIO") or "").strip()
           FIM = (os.environ.get("FIM") or "").strip()
-          FECHAMENTO = "Qual descoberta você quer ver no próximo? *Comenta aí*!"
+          FECHAMENTO = "E você, já conhecia esse fenômeno? Conta nos comentários."
           FAKE = os.environ.get("FAKE_TTS") == "1"
           MODEL = "pt_BR-faber-medium.onnx"
 
@@ -73,7 +73,7 @@ jobs:
               return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
 
           W, H, FPS = 720, 1280, 30
-          GAP = 0.45
+          GAP = 0.18
           FONT = next(f for f in ["Poppins-Bold.ttf",
               "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
               "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
@@ -218,7 +218,10 @@ jobs:
 
 
           def gerar(num, titulo, SENTENCES, gancho, serie):
-              SENTENCES = ([gancho] if gancho else []) + SENTENCES
+              # Estrutura narrativa: gancho imediato -> pergunta/mistério ->
+              # fatos em progressão -> descoberta final -> pergunta para comentários.
+              gancho_final = gancho or ("Você sabe " + titulo[0].lower() + titulo[1:])
+              SENTENCES = [gancho_final, "Mas o que está por trás disso?"] + SENTENCES + [FECHAMENTO]
               nome = f"short-{num:02d}-{slug(titulo)}"
               wdir = f"tmp_{num:02d}"; os.makedirs(wdir, exist_ok=True)
               video_fundo, credito_fundo = baixar_fundo(titulo, wdir)
@@ -320,7 +323,7 @@ jobs:
 
           for n in alvos:
               if n in roteiros:
-                  gerar(n, roteiros[n]["titulo"], roteiros[n]["frases"] + [FECHAMENTO], roteiros[n].get("gancho", ""), roteiros[n].get("serie", "Terra surpreendente"))
+                  gerar(n, roteiros[n]["titulo"], roteiros[n]["frases"], roteiros[n].get("gancho", ""), roteiros[n].get("serie", "Terra surpreendente"))
               else:
                   print("roteiro", n, "não encontrado, pulando")
           PYEOF
