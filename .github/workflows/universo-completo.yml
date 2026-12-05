@@ -1,7 +1,5 @@
 name: Vídeo longo diário
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '30 12 * * *'
   workflow_dispatch:
