@@ -95,13 +95,15 @@ jobs:
                       words.append((tok, 0))
               lines, cur, curw = [], [], 0
               for w, h in words:
-                  w = w.upper()\n                  wd = dm.textlength(w, font=font) + (12 if h else 0)
+                  w = w.upper()
+                  wd = dm.textlength(w, font=font) + (12 if h else 0)
                   if cur and curw + SP + wd > MAXW:
                       lines.append(cur); cur, curw = [], 0
                   curw += (SP if cur else 0) + wd; cur.append((w, h, wd))
               if cur: lines.append(cur)
               lh = FS * 1.6
-              y0 = H * 0.43 - len(lines) * lh / 2\n              y0 = max(170, min(y0, H - 170 - len(lines) * lh))
+              y0 = H * 0.43 - len(lines) * lh / 2
+              y0 = max(170, min(y0, H - 170 - len(lines) * lh))
               out = []
               for li, ln in enumerate(lines):
                   tot = sum(w[2] for w in ln) + SP * (len(ln) - 1)
@@ -223,7 +225,8 @@ jobs:
               SENTENCES = [gancho_final, "Mas o que está por trás disso?"] + SENTENCES + [FECHAMENTO]
               nome = f"short-{num:02d}-{slug(titulo)}"
               wdir = f"tmp_{num:02d}"; os.makedirs(wdir, exist_ok=True)
-              videos_fundo, creditos_fundo = baixar_fundos(titulo, wdir)\n              video_fundo = videos_fundo[0] if videos_fundo else None
+              videos_fundo, creditos_fundo = baixar_fundos(titulo, wdir)
+              video_fundo = videos_fundo[0] if videos_fundo else None
               durs = []
               for i, s in enumerate(SENTENCES):
                   out = f"{wdir}/s{i}.wav"
