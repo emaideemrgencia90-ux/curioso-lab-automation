@@ -211,7 +211,7 @@ jobs:
               print("Nenhum clipe compatível encontrado; usando fundo alternativo.")
               return None, ""
 
-          # ---------- 5. fundo alternativo ----------
+          # ---------- 5. fundo alternativo e fallback visual ----------
           yy = np.linspace(0, 1, H)[:, None, None]
           bg = ((np.array([10, 12, 30]) * (1 - yy) + np.array([40, 16, 60]) * yy) * np.ones((H, W, 3))).astype(np.uint8)
           random.seed(4)
