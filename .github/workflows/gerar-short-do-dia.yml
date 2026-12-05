@@ -48,7 +48,7 @@ jobs:
 
           INICIO = (os.environ.get("INICIO") or "").strip()
           FIM = (os.environ.get("FIM") or "").strip()
-          FECHAMENTO = "E você, já conhecia esse fenômeno? Conta nos comentários."
+          FECHAMENTO = "Qual parte mais te surpreendeu? Conta nos comentários."
           FAKE = os.environ.get("FAKE_TTS") == "1"
           MODEL = "pt_BR-faber-medium.onnx"
 
@@ -219,10 +219,11 @@ jobs:
 
 
           def gerar(num, titulo, SENTENCES, gancho, serie):
-              # Estrutura narrativa: gancho imediato -> pergunta/mistério ->
-              # fatos em progressão -> descoberta final -> pergunta para comentários.
+              # Edição de retenção para Shorts:
+              # 0-3s: gancho do roteiro; depois fatos em progressão;
+              # conclusão factual e CTA curto. Sem suspense vazio ou fatos novos.
               gancho_final = gancho or ("Você sabe " + titulo[0].lower() + titulo[1:])
-              SENTENCES = [gancho_final, "Mas o que está por trás disso?"] + SENTENCES + [FECHAMENTO]
+              SENTENCES = [gancho_final] + SENTENCES + [FECHAMENTO]
               nome = f"short-{num:02d}-{slug(titulo)}"
               wdir = f"tmp_{num:02d}"; os.makedirs(wdir, exist_ok=True)
               videos_fundo, creditos_fundo = baixar_fundos(titulo, wdir)
@@ -249,13 +250,24 @@ jobs:
               for d_ in durs:
                   starts.append(t); t += d_ + GAP
               TOTAL = t + 0.6
-              LAY = [layout(s) for s in SENTENCES]
+              # Destaca em verde-lima termos centrais já presentes no título e na frase.
+              termos_titulo = [x for x in re.findall(r"[A-Za-zÀ-ÿ]{5,}", titulo.lower())
+                               if x not in {"porque", "como", "sobre", "alguns", "algumas", "terra"}]
+              def frase_com_destaque(s):
+                  palavras = re.findall(r"[^\\s]+", s)
+                  for ix, palavra in enumerate(palavras):
+                      limpa = re.sub(r"[^A-Za-zÀ-ÿ]", "", palavra).lower()
+                      if limpa and limpa in termos_titulo:
+                          palavras[ix] = "*" + palavra + "*"
+                          break
+                  return " ".join(palavras)
+              LAY = [layout(frase_com_destaque(s)) for s in SENTENCES]
               bgp = None
               if videos_fundo:
                   lista_clipes = os.path.join(wdir, "clipes.txt")
                   with open(lista_clipes, "w", encoding="utf-8") as lf:
                       for vf in videos_fundo:
-                          lf.write("file '" + os.path.abspath(vf) + "'\\n")
+                          lf.write("file '" + os.path.abspath(vf) + "'\n")
                   bgcmd = ["ffmpeg","-v","error","-stream_loop","-1","-f","concat","-safe","0","-i",lista_clipes,
                            "-vf",f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},eq=brightness=-0.12:saturation=1.08:contrast=1.08,vignette=PI/5,zoompan=z='min(zoom+0.00035,1.04)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=720x1280:fps=30",
                            "-an","-t",f"{TOTAL:.2f}","-f","rawvideo","-pix_fmt","rgb24","pipe:1"]
@@ -307,7 +319,7 @@ jobs:
                   raise RuntimeError("Vídeo final ausente ou menor que 100 KB")
               print("pronto:", nome, round(TOTAL, 1), "s")
               fonte = ("\n\nCréditos dos clipes:\n" + "\n".join(creditos_fundo)) if creditos_fundo else ""
-              desc = f"{titulo}.\n\nSérie: {serie}.\nCuriosidades sobre a Terra, explicadas de forma simples.{fonte}\n\n#shorts #curiosidades #terra #ciencia"
+              desc = f"{titulo}.\n\n{serie}: curiosidades sobre a Terra explicadas de forma direta.\n\n#shorts #curiosidades #terra #ciencia #natureza{fonte}"
               with open("saida/lista.tsv", "a", encoding="utf-8") as f:
                   f.write(f"{nome}\t{titulo} #shorts\t{desc.replace(chr(10), chr(92) + 'n')}\n")
               with open("saida/titulos.txt", "a", encoding="utf-8") as f:
