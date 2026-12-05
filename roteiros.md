@@ -1,14 +1,14 @@
 # Roteiros diários — curiosidades sobre a Terra
 
 ## 1 · Por que o céu fica vermelho no pôr do sol?
-GANCHO: Você já reparou no que acontece no pôr do sol?
+GANCHO: Por que o céu muda de cor?
 SERIE: Fenômenos da Terra
 - Quando o Sol está perto do horizonte, sua luz atravessa uma camada maior da atmosfera.
 - As cores azuladas se espalham mais pelo caminho, enquanto tons vermelhos e alaranjados chegam com mais intensidade aos nossos olhos.
 - Poeira, nuvens e partículas no ar também mudam as cores que vemos.
 
 ## 2 · O lugar mais seco do planeta
-GANCHO: Existe um lugar onde quase nunca chove.
+GANCHO: Existe um deserto quase sem chuva.
 SERIE: Fenômenos da Terra
 - O Deserto do Atacama, no Chile, é uma das regiões mais secas da Terra.
 - Em algumas áreas, a chuva é extremamente rara.
@@ -16,7 +16,7 @@ SERIE: Fenômenos da Terra
 - Mesmo assim, existem formas de vida adaptadas a essas condições.
 
 ## 3 · A Terra não é uma esfera perfeita
-GANCHO: A Terra é redonda, mas não do jeito que imagina.
+GANCHO: A Terra não é uma esfera perfeita.
 SERIE: Planeta em detalhes
 - Nosso planeta parece redondo, mas não é uma esfera perfeita.
 - A rotação faz a região do equador ficar um pouco mais larga do que a região dos polos.
@@ -24,7 +24,7 @@ SERIE: Planeta em detalhes
 - Essa diferença é pequena, mas importante para medições precisas.
 
 ## 4 · Como surgem as auroras?
-GANCHO: O céu pode revelar uma tempestade solar.
+GANCHO: O céu pode brilhar por causa do Sol.
 SERIE: Fenômenos da Terra
 - Auroras acontecem quando partículas vindas do Sol interagem com o campo magnético e os gases da atmosfera.
 - Essas interações fazem os gases emitir luz em diferentes cores.
@@ -32,7 +32,7 @@ SERIE: Fenômenos da Terra
 - É um espetáculo natural ligado à atividade solar.
 
 ## 5 · Existe um continente escondido sob o gelo?
-GANCHO: Existe um mundo inteiro escondido sob o gelo.
+GANCHO: Há montanhas escondidas sob o gelo.
 SERIE: Planeta em detalhes
 - A Antártida é um continente, mas grande parte de sua superfície está coberta por uma enorme camada de gelo.
 - Sob esse gelo existem montanhas, vales e lagos subglaciais.
@@ -40,7 +40,7 @@ SERIE: Planeta em detalhes
 - O continente gelado ainda guarda muitas perguntas para a ciência.
 
 ## 6 · Por que existem estações do ano?
-GANCHO: As estações não acontecem pelo motivo que muitos pensam.
+GANCHO: As estações não dependem da distância solar.
 SERIE: Fenômenos da Terra
 - As estações acontecem principalmente porque o eixo da Terra é inclinado.
 - Durante a órbita ao redor do Sol, cada hemisfério recebe luz solar com ângulos e duração diferentes.
@@ -48,7 +48,7 @@ SERIE: Fenômenos da Terra
 - Não é a distância da Terra ao Sol que causa as estações.
 
 ## 7 · O oceano ainda é pouco conhecido
-GANCHO: Conhecemos menos do fundo do oceano do que parece.
+GANCHO: O fundo do oceano ainda esconde muito.
 SERIE: Mistérios do planeta
 - Os oceanos cobrem a maior parte da superfície do planeta.
 - Muitas regiões do fundo do mar ainda não foram observadas em alta resolução.
@@ -56,7 +56,7 @@ SERIE: Mistérios do planeta
 - Cada expedição pode revelar ecossistemas e paisagens surpreendentes.
 
 ## 8 · Como uma montanha cresce?
-GANCHO: Montanhas continuam crescendo enquanto você está parado.
+GANCHO: Montanhas crescem lentamente, até hoje.
 SERIE: Planeta em detalhes
 - Montanhas podem se formar quando placas tectônicas colidem e empurram rochas para cima.
 - Esse processo acontece lentamente, ao longo de milhões de anos.
@@ -64,7 +64,7 @@ SERIE: Planeta em detalhes
 - Uma montanha é resultado de forças que constroem e transformam a paisagem.
 
 ## 9 · Por que alguns lagos parecem cor-de-rosa?
-GANCHO: Este lago pode parecer pintado de rosa.
+GANCHO: Por que este lago é rosa?
 SERIE: Mistérios do planeta
 - Alguns lagos apresentam tons rosados por causa de microrganismos e pigmentos naturais.
 - Salinidade, temperatura e nutrientes influenciam quais organismos conseguem viver ali.
@@ -72,7 +72,7 @@ SERIE: Mistérios do planeta
 - Não é tinta: é química e vida em ação.
 
 ## 10 · O que causa um terremoto?
-GANCHO: Um terremoto começa muito antes de você senti-lo.
+GANCHO: O que acontece antes de um terremoto?
 SERIE: Planeta em movimento
 - A superfície da Terra é dividida em grandes placas tectônicas que se movem lentamente.
 - Às vezes, rochas presas ao longo de uma falha acumulam tensão.
@@ -80,7 +80,7 @@ SERIE: Planeta em movimento
 - É esse movimento que sentimos como um terremoto.
 
 ## 11 · Por que o gelo flutua na água?
-GANCHO: Por que o gelo não afunda na água?
+GANCHO: Gelo flutua por um motivo surpreendente.
 SERIE: Ciência do cotidiano
 - A maioria das substâncias fica mais densa quando congela, mas a água é uma exceção.
 - Ao formar gelo, suas moléculas se organizam em uma estrutura mais aberta.
@@ -88,7 +88,7 @@ SERIE: Ciência do cotidiano
 - Por isso lagos congelam primeiro na superfície, enquanto a água abaixo pode continuar líquida.
 
 ## 12 · O que faz o trovão?
-GANCHO: O trovão nasce de uma mudança brutal no ar.
+GANCHO: O trovão nasce do ar aquecido.
 SERIE: Fenômenos da Terra
 - Um raio aquece o ar ao seu redor de forma extremamente rápida.
 - O ar se expande de repente e produz uma onda de pressão.
@@ -96,7 +96,7 @@ SERIE: Fenômenos da Terra
 - É por isso que primeiro vemos o relâmpago e depois ouvimos o trovão.
 
 ## 13 · Por que o deserto esfria tanto à noite?
-GANCHO: Como um deserto pode ficar tão frio à noite?
+GANCHO: Desertos podem congelar durante a noite.
 SERIE: Mistérios do planeta
 - Muitos desertos têm pouca umidade e poucas nuvens.
 - Durante o dia, o solo pode aquecer bastante com a luz solar.
@@ -104,7 +104,7 @@ SERIE: Mistérios do planeta
 - Por isso alguns desertos apresentam uma grande diferença entre as temperaturas do dia e da noite.
 
 ## 14 · De onde vem o cheiro de chuva?
-GANCHO: A chuva tem um cheiro que a ciência explica.
+GANCHO: A chuva tem um cheiro próprio.
 SERIE: Ciência do cotidiano
 - Aquele cheiro que aparece quando começa a chover tem até nome: petricor.
 - Parte dele vem de óleos liberados por plantas e de compostos produzidos por microrganismos do solo.
@@ -112,7 +112,7 @@ SERIE: Ciência do cotidiano
 - É uma mistura de química, solo e atmosfera.
 
 ## 15 · Como uma nuvem se forma?
-GANCHO: Uma nuvem começa com partículas minúsculas no ar.
+GANCHO: Como uma nuvem realmente se forma?
 SERIE: Ciência do cotidiano
 - O Sol aquece a água de rios, lagos e oceanos, fazendo parte dela evaporar.
 - O ar úmido sobe e esfria conforme a pressão diminui.
@@ -120,7 +120,7 @@ SERIE: Ciência do cotidiano
 - Milhões dessas gotículas juntas formam uma nuvem.
 
 ## 16 · O que causa as marés?
-GANCHO: A Lua não é a única responsável pelas marés.
+GANCHO: A Lua não controla sozinha as marés.
 SERIE: Fenômenos da Terra
 - A gravidade da Lua puxa os oceanos e contribui para formar as marés.
 - O Sol também influencia esse movimento, embora esteja muito mais distante.
@@ -128,7 +128,7 @@ SERIE: Fenômenos da Terra
 - Por isso o nível do mar sobe e desce ao longo do dia.
 
 ## 17 · Como um vulcão entra em erupção?
-GANCHO: Um vulcão pode transformar a paisagem em minutos.
+GANCHO: O que existe antes de uma erupção?
 SERIE: Planeta em movimento
 - Debaixo da superfície terrestre, rochas podem derreter e formar magma.
 - Esse material pode acumular gases e pressão em câmaras subterrâneas.
@@ -136,7 +136,7 @@ SERIE: Planeta em movimento
 - A erupção libera lava, gases e outros materiais vulcânicos.
 
 ## 18 · O que é o El Niño?
-GANCHO: Um oceano inteiro pode mudar o clima do planeta.
+GANCHO: Um oceano pode mudar o clima global.
 SERIE: Fenômenos da Terra
 - El Niño é um fenômeno climático ligado ao aquecimento anormal de partes do Oceano Pacífico equatorial.
 - Esse aquecimento altera a circulação da atmosfera.
@@ -144,7 +144,7 @@ SERIE: Fenômenos da Terra
 - A intensidade e os impactos variam de um evento para outro.
 
 ## 19 · Por que o vento muda de direção?
-GANCHO: O vento não sopra ao acaso: existe uma razão.
+GANCHO: O vento não sopra por acaso.
 SERIE: Ciência do cotidiano
 - O vento acontece porque o ar se movimenta de regiões de maior pressão para regiões de menor pressão.
 - O aquecimento desigual da superfície ajuda a criar essas diferenças de pressão.
@@ -152,7 +152,7 @@ SERIE: Ciência do cotidiano
 - Por isso os ventos formam padrões complexos pelo planeta.
 
 ## 20 · Como surge um arco-íris?
-GANCHO: Um arco colorido começa dentro de uma gota.
+GANCHO: Um arco-íris começa dentro de gotas.
 SERIE: Fenômenos da Terra
 - A luz do Sol parece branca, mas contém várias cores.
 - Quando entra em uma gota de água, a luz muda de direção e se separa em diferentes cores.
@@ -160,7 +160,7 @@ SERIE: Fenômenos da Terra
 - Milhões de gotas podem formar o arco colorido que vemos no céu.
 
 ## 21 · Como os recifes de coral são construídos?
-GANCHO: Recifes gigantes são construídos por pequenos animais.
+GANCHO: Pequenos animais constroem recifes gigantes.
 SERIE: Mistérios do planeta
 - Corais são animais marinhos que vivem em colônias.
 - Muitos deles produzem estruturas rígidas de carbonato de cálcio.
@@ -168,7 +168,7 @@ SERIE: Mistérios do planeta
 - Os recifes abrigam uma grande diversidade de vida marinha.
 
 ## 22 · Por que a água do oceano se movimenta?
-GANCHO: Correntes invisíveis transportam calor pelo planeta.
+GANCHO: Correntes oceânicas transportam calor invisível.
 SERIE: Planeta em movimento
 - Ventos ajudam a empurrar a água na superfície dos oceanos.
 - Diferenças de temperatura e salinidade também criam correntes em profundidade.
@@ -176,7 +176,7 @@ SERIE: Planeta em movimento
 - As correntes transportam calor e ajudam a regular o clima.
 
 ## 23 · Como uma geleira consegue se mover?
-GANCHO: Mesmo parecendo imóvel, uma geleira está se movendo.
+GANCHO: Geleiras se movem mesmo parecendo paradas.
 SERIE: Mistérios do planeta
 - Uma geleira é uma enorme massa de gelo acumulada ao longo de muitos anos.
 - Sob seu próprio peso, o gelo pode se deformar lentamente e deslizar sobre o terreno.
@@ -184,7 +184,7 @@ SERIE: Mistérios do planeta
 - Mesmo parecendo imóvel, uma geleira está sempre mudando.
 
 ## 24 · De onde vem o campo magnético da Terra?
-GANCHO: A Terra gera seu próprio escudo magnético.
+GANCHO: A Terra tem um escudo magnético.
 SERIE: Planeta em detalhes
 - No interior da Terra existe um núcleo externo formado principalmente por ferro e níquel líquidos.
 - O movimento desse material condutor ajuda a gerar correntes elétricas.
@@ -192,7 +192,7 @@ SERIE: Planeta em detalhes
 - Ele também ajuda a proteger nosso planeta de partículas carregadas vindas do espaço.
 
 ## 25 · Por que alguns lugares têm dias que duram meses?
-GANCHO: Em alguns lugares, o Sol não se põe por meses.
+GANCHO: Há lugares onde o Sol não se põe.
 SERIE: Fenômenos da Terra
 - O eixo da Terra é inclinado em relação ao plano de sua órbita.
 - Durante parte do ano, regiões próximas aos polos ficam voltadas para o Sol.
@@ -200,7 +200,7 @@ SERIE: Fenômenos da Terra
 - Esse fenômeno é chamado de sol da meia-noite.
 
 ## 26 · Como o deserto do Saara influencia a Amazônia?
-GANCHO: Uma poeira distante pode alimentar florestas tropicais.
+GANCHO: Poeira do Saara chega à Amazônia.
 SERIE: Conexões naturais
 - Ventos podem transportar poeira do Saara por milhares de quilômetros sobre o Oceano Atlântico.
 - Essa poeira contém minerais, incluindo fósforo.
@@ -208,7 +208,7 @@ SERIE: Conexões naturais
 - É uma conexão natural entre regiões muito distantes do planeta.
 
 ## 27 · Como as cavernas se formam?
-GANCHO: Água e rocha podem criar labirintos subterrâneos.
+GANCHO: Água esculpe labirintos subterrâneos.
 SERIE: Mistérios do planeta
 - Muitas cavernas surgem quando a água da chuva absorve gás carbônico e fica levemente ácida.
 - Essa água pode dissolver lentamente rochas como o calcário.
@@ -216,7 +216,7 @@ SERIE: Mistérios do planeta
 - Algumas cavernas também desenvolvem estalactites e estalagmites.
 
 ## 28 · Por que as dunas mudam de lugar?
-GANCHO: Até o vento consegue mover montanhas de areia.
+GANCHO: O vento consegue mover dunas enormes.
 SERIE: Planeta em movimento
 - O vento consegue levantar e empurrar grãos de areia.
 - Quando esses grãos se acumulam, formam pequenas encostas e dunas.
@@ -224,7 +224,7 @@ SERIE: Planeta em movimento
 - Algumas paisagens desérticas estão sempre mudando, mesmo sem chuva.
 
 ## 29 · O que acontece quando uma placa tectônica mergulha sob outra?
-GANCHO: Uma placa da Terra pode mergulhar sob outra.
+GANCHO: Uma placa pode mergulhar sob outra.
 SERIE: Planeta em movimento
 - Em algumas regiões, duas placas tectônicas se encontram e uma delas mergulha lentamente sob a outra.
 - Esse processo é chamado de subducção.
@@ -232,7 +232,7 @@ SERIE: Planeta em movimento
 - Também ajuda a reciclar materiais da superfície para o interior da Terra.
 
 ## 30 · Por que o oceano profundo é tão escuro?
-GANCHO: Existe um mundo escuro escondido sob o oceano.
+GANCHO: O fundo do oceano vive na escuridão.
 SERIE: Mistérios do planeta
 - A luz do Sol é absorvida pela água e diminui rapidamente com a profundidade.
 - Abaixo de certas regiões, quase nenhuma luz solar consegue chegar.
