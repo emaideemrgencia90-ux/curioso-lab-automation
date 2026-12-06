@@ -1,7 +1,9 @@
 name: Gerar Shorts com voz (roteiros)
 on:
   schedule:
-    - cron: '0 13 * * *'
+    - cron: '0 23 * * 1'
+    - cron: '0 22 * * 3'
+    - cron: '0 21 * * 5'
   workflow_dispatch:
     inputs:
       inicio:
