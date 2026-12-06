@@ -13,8 +13,8 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install piper-tts pillow numpy
-          curl -L -o pt_BR-faber-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx
-          curl -L -o pt_BR-faber-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json
+          curl -L -o pt_BR-cadu-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
+          curl -L -o pt_BR-cadu-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
       - name: Gerar o próximo vídeo longo da fila
         env:
           GH_TOKEN: ${{ github.token }}
@@ -265,7 +265,7 @@ jobs:
                       w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
                       w.writeframes(np.zeros(int(sr * 0.38 * n), dtype="int16").tobytes())
                   return
-              run(["python3", "-m", "piper", "--model", "pt_BR-faber-medium.onnx", "--output_file", saida],
+              run(["python3", "-m", "piper", "--model", "pt_BR-cadu-medium.onnx", "--output_file", saida],
                   input=texto.encode())
 
 
