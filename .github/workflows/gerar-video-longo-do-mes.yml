@@ -305,8 +305,14 @@ jobs:
               run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "tmp/lista.txt", "-c", "copy", "tmp/base.mp4"])
               total = duracao("tmp/base.mp4"); musica(total, "tmp/musica.wav")
               run(["ffmpeg", "-y", "-loglevel", "error", "-i", "tmp/base.mp4", "-i", "tmp/musica.wav",
-                   "-filter_complex", "[1:a]volume=0.18[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]",
-                   "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "video.mp4"])
+                   "-filter_complex", "[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]",
+                   "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "video.mp4"])
+              # Thumbnail horizontal criada a partir da primeira cena já renderizada.
+              thumb = Image.open("tmp/c1.png").convert("RGB")
+              thumb.thumbnail((1280, 720), Image.Resampling.LANCZOS)
+              canvas = Image.new("RGB", (1280, 720), (12, 12, 28))
+              canvas.paste(thumb, ((1280 - thumb.width) // 2, (720 - thumb.height) // 2))
+              canvas.save("thumbnail.jpg", quality=92, optimize=True)
               open("titulo.txt", "w", encoding="utf-8").write(a["titulo"])
               open("descricao.txt", "w", encoding="utf-8").write(
                   a["descricao"] + "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades")
@@ -364,5 +370,5 @@ jobs:
         run: |
           if [ ! -f video.mp4 ]; then echo "Nada para publicar (fila vazia)."; exit 0; fi
           SLUG=$(cat slug.txt)
-          gh release create "$SLUG" video.mp4 --repo "${{ github.repository }}" --title "$(cat titulo.txt)" --notes-file descricao.txt
-          echo "Link: ${{ github.server_url }}/${{ github.repository }}/releases/download/$SLUG/video.mp4"
+          gh release create "$SLUG" video.mp4 thumbnail.jpg --repo "${{ github.repository }}" --title "$(cat titulo.txt)" --notes-file descricao.txt
+          echo "Vídeo e thumbnail anexados ao release $SLUG."
