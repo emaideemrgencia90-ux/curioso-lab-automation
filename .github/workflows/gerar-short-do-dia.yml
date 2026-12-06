@@ -32,8 +32,8 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install piper-tts pillow numpy
-          curl -L -o pt_BR-faber-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx
-          curl -L -o pt_BR-faber-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json
+          curl -L -o pt_BR-cadu-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
+          curl -L -o pt_BR-cadu-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
           curl -L -o Poppins-Bold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf || true
       - name: Gerar narração e vídeos
         env:
@@ -50,7 +50,7 @@ jobs:
           FIM = (os.environ.get("FIM") or "").strip()
           FECHAMENTO = "Qual parte mais te surpreendeu? Conta nos comentários."
           FAKE = os.environ.get("FAKE_TTS") == "1"
-          MODEL = "pt_BR-faber-medium.onnx"
+          MODEL = "pt_BR-cadu-medium.onnx"
 
           # ---------- lê os roteiros ----------
           roteiros = {}
