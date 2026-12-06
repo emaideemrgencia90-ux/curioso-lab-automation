@@ -6,6 +6,7 @@ on:
 jobs:
   longo:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: write
     steps:
@@ -13,8 +14,10 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install piper-tts pillow numpy
-          curl -L -o pt_BR-cadu-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
-          curl -L -o pt_BR-cadu-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 -o pt_BR-cadu-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 -o pt_BR-cadu-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
+          test -s pt_BR-cadu-medium.onnx
+          test -s pt_BR-cadu-medium.onnx.json
       - name: Gerar o próximo vídeo longo da fila
         env:
           GH_TOKEN: ${{ github.token }}
@@ -328,6 +331,32 @@ jobs:
                   print("A fila de vídeos longos acabou. Peça novos assuntos para o Claude.")
               else:
                   montar(fila[0])
+          PY
+      - name: Validar o vídeo gerado
+        run: |
+          set -euo pipefail
+          test -s video.mp4
+          SIZE=$(stat -c%s video.mp4)
+          if [ "$SIZE" -lt 500000 ]; then
+            echo "Erro: o MP4 ficou menor que 500 KB."
+            exit 1
+          fi
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json video.mp4 > video-check.json
+          python3 - <<'PY'
+          import json
+          with open("video-check.json", encoding="utf-8") as f:
+              data = json.load(f)
+          streams = data.get("streams", [])
+          video = next((s for s in streams if s.get("codec_type") == "video"), None)
+          audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+          duration = float(data.get("format", {}).get("duration", 0))
+          if not video or not audio:
+              raise SystemExit("Erro: o MP4 precisa conter vídeo e áudio.")
+          if video.get("width") != 1920 or video.get("height") != 1080:
+              raise SystemExit("Erro: resolução diferente de 1920x1080.")
+          if duration < 60:
+              raise SystemExit("Erro: vídeo com menos de 60 segundos.")
+          print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio presente.")
           PY
       - name: Publicar o vídeo num link público
         env:
