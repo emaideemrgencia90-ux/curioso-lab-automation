@@ -1,8 +1,6 @@
 name: Vídeo longo diário
 on:
-  schedule:
-    - cron: '30 12 * * *'
-  workflow_dispatch:
+    workflow_dispatch:
 concurrency:
   group: long-video-production
   cancel-in-progress: false
