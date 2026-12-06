@@ -289,10 +289,18 @@ jobs:
 
           def montar(a):
               os.makedirs("tmp", exist_ok=True); lista = []
+              capitulos = []
+              tempo_acumulado = 0.0
               for i, c in enumerate(a["cenas"], 1):
                   wav, png, mp4 = f"tmp/n{i}.wav", f"tmp/c{i}.png", f"tmp/c{i}.mp4"
                   narrar(c["fala"], wav)
                   dur = round(duracao(wav) + 1.0, 2); frames = int(dur * 30)
+                  # Capítulos a cada três cenas, começando em 00:00.
+                  if i == 1 or (i - 1) % 3 == 0:
+                      rotulo = " ".join(c["fala"].replace(":", "").split()[:7]).strip(".,!?")
+                      segundos = int(tempo_acumulado)
+                      capitulos.append(f"{segundos // 60:02d}:{segundos % 60:02d} {rotulo}")
+                  tempo_acumulado += dur
                   cena(c).save(png)
                   zoom = (f"scale=3840:2160,zoompan=z='1+0.0003*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
                           f":d={frames}:s=1920x1080:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={dur - 0.4}:d=0.4")
@@ -314,8 +322,10 @@ jobs:
               canvas.paste(thumb, ((1280 - thumb.width) // 2, (720 - thumb.height) // 2))
               canvas.save("thumbnail.jpg", quality=92, optimize=True)
               open("titulo.txt", "w", encoding="utf-8").write(a["titulo"])
+              texto_capitulos = "\n".join(capitulos)
               open("descricao.txt", "w", encoding="utf-8").write(
-                  a["descricao"] + "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades")
+                  a["descricao"] + "\n\nCAPÍTULOS\n" + texto_capitulos +
+                  "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades")
               # Prefixo short- mantém compatibilidade com o gatilho de releases já usado pelo Zapier.
               # O arquivo continua sendo video.mp4 e o YouTube identifica o formato pela duração/resolução.
               open("slug.txt", "w").write("short-longo-" + a["slug"])
