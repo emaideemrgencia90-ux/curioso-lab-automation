@@ -316,7 +316,9 @@ jobs:
               open("titulo.txt", "w", encoding="utf-8").write(a["titulo"])
               open("descricao.txt", "w", encoding="utf-8").write(
                   a["descricao"] + "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades")
-              open("slug.txt", "w").write("longo-" + a["slug"])
+              # Prefixo short- mantém compatibilidade com o gatilho de releases já usado pelo Zapier.
+              # O arquivo continua sendo video.mp4 e o YouTube identifica o formato pela duração/resolução.
+              open("slug.txt", "w").write("short-longo-" + a["slug"])
               print("pronto:", a["slug"], round(total, 1), "segundos")
 
 
@@ -325,7 +327,7 @@ jobs:
                   return set(filter(None, os.environ.get("JA_FEITOS", "").split(",")))
               out = subprocess.check_output(["gh", "release", "list", "--repo", os.environ["GITHUB_REPOSITORY"],
                                              "--limit", "300", "--json", "tagName", "-q", ".[].tagName"]).decode().split()
-              return {t.replace("longo-", "", 1) for t in out if t.startswith("longo-")}
+              return {t.replace("short-longo-", "", 1) for t in out if t.startswith("short-longo-") or t.startswith("longo-")}
 
 
           if __name__ == "__main__":
@@ -362,6 +364,8 @@ jobs:
               raise SystemExit("Erro: resolução diferente de 1920x1080.")
           if duration < 60:
               raise SystemExit("Erro: vídeo com menos de 60 segundos.")
+          if duration > 1800:
+              raise SystemExit("Erro: vídeo longo excedeu 30 minutos; revisar roteiro.")
           print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio presente.")
           PY
       - name: Publicar o vídeo num link público
