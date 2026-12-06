@@ -23,7 +23,7 @@ def main():
         sys.exit("ERRO: confirme autorização de uso no formulário do workflow.")
     if not (1 <= a.count <= 5 and 15 <= a.min_dur <= a.max_dur <= 60):
         sys.exit("Parâmetros inválidos: quantidade 1–5; duração 15–60s.")
-    if not re.match(r"^https://(www\\.)?(youtube\\.com|youtu\\.be|twitch\\.tv)/", a.url):
+    if not re.match(r"^https://(www\.)?(youtube\.com|youtu\.be|twitch\.tv)/", a.url):
         sys.exit("URL não suportada. Use VOD público do YouTube ou Twitch.")
     out=Path(a.out); out.mkdir(parents=True, exist_ok=True)
     src=out/"fonte.mp4"
