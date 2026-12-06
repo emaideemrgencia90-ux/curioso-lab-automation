@@ -86,3 +86,7 @@ Aplique estes critérios aos Shorts e vídeos longos, respeitando o formato e o 
 6. Se uma melhoria depender de credenciais ou permissões indisponíveis, explique exatamente o bloqueio e não simule sucesso.
 
 **Objetivo:** entregar vídeos com aparência de edição humana cuidadosa, narração masculina real e consistência visual — sem depender de o Claude ter acesso à internet ou produzir áudio diretamente.
+
+
+## Identidade visual obrigatória
+Antes de criar ou renderizar qualquer vídeo, siga `BIBLIA_VISUAL_EDICAO.md`. Ela define paleta, tipografia, motion design, adaptação para lives e critérios de entrega. Não basta descrever a edição: implemente a identidade no renderizador e entregue o MP4 final quando o ambiente de execução permitir. Para lives, preserve a gravação original como foco e aplique legendas cinéticas, reenquadramento e elementos gráficos sem encobrir a ação.
