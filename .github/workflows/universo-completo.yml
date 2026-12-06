@@ -56,10 +56,14 @@ jobs:
                   d=dur*len(chunk.split())/max(1,total_words)
                   blocks.append(f"{idx}\n{fmt(t)} --> {fmt(t+d)}\n{chunk}\n")
                   t+=d; idx+=1
-          open("legenda.srt","w",encoding="utf-8").write("\n".join(blocks))
-          # Fundo 16:9; tipografia menor e margens amplas para telas móveis.
+          legenda_path=os.path.abspath("legenda.srt")
+          with open(legenda_path,"w",encoding="utf-8") as f:
+              f.write("\\n".join(blocks))
+          if not os.path.isfile(legenda_path) or os.path.getsize(legenda_path)==0:
+              raise SystemExit("Falha: arquivo de legendas não foi criado.")
+          # Caminho absoluto evita falhas do libass ao localizar o SRT no runner.
           fundo="gradients=s=1920x1080:c0=0x06122e:c1=0x0a3a7a:c2=0x000000:speed=0.012:rate=30:duration="+str(dur)
-          estilo="subtitles=legenda.srt:force_style='FontName=DejaVu Sans,Fontsize=18,Alignment=2,MarginL=300,MarginR=300,MarginV=90,Bold=1,Outline=2,Shadow=1,WrapStyle=2'"
+          estilo=f"subtitles=filename='{legenda_path}':force_style='FontName=DejaVu Sans,Fontsize=18,Alignment=2,MarginL=300,MarginR=300,MarginV=90,Bold=1,Outline=2,Shadow=1,WrapStyle=2'"
           subprocess.run([
               "ffmpeg","-y","-f","lavfi","-i",fundo,"-i","narracao.wav",
               "-vf",estilo,"-shortest","-c:v","libx264","-preset","veryfast",
