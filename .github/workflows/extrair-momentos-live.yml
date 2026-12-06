@@ -1,0 +1,63 @@
+name: Extrair melhores momentos de live (Shorts editados)
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL de um VOD público do YouTube ou Twitch"
+        required: true
+        type: string
+      autorizado:
+        description: "Confirmo que sou dono do conteúdo ou tenho autorização para reutilizá-lo"
+        required: true
+        type: boolean
+        default: false
+      quantidade:
+        description: "Quantidade de Shorts (1 a 5)"
+        required: true
+        type: choice
+        options: ["1", "2", "3", "4", "5"]
+        default: "3"
+      duracao_min:
+        description: "Duração mínima em segundos"
+        required: true
+        type: choice
+        options: ["15", "20", "25", "30"]
+        default: "20"
+      duracao_max:
+        description: "Duração máxima em segundos"
+        required: true
+        type: choice
+        options: ["35", "45", "55", "60"]
+        default: "55"
+permissions:
+  contents: read
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+      - name: Instalar FFmpeg e dependências
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install yt-dlp faster-whisper
+      - name: Extrair e editar melhores momentos
+        env:
+          LIVE_URL: \${{ inputs.url }}
+          AUTHORIZED_USE: \${{ inputs.autorizado }}
+          COUNT: \${{ inputs.quantidade }}
+          MIN_DUR: \${{ inputs.duracao_min }}
+          MAX_DUR: \${{ inputs.duracao_max }}
+        run: |
+          python extrair_momentos_live.py --url "$LIVE_URL" --count "$COUNT" --min "$MIN_DUR" --max "$MAX_DUR"
+      - name: Entregar Shorts editados
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-editados-da-live
+          path: saida_lives/
+          if-no-files-found: error
+          retention-days: 7
