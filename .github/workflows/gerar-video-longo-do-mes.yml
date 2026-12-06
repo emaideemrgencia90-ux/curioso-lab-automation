@@ -372,11 +372,13 @@ jobs:
               raise SystemExit("Erro: o MP4 precisa conter vídeo e áudio.")
           if video.get("width") != 1920 or video.get("height") != 1080:
               raise SystemExit("Erro: resolução diferente de 1920x1080.")
-          if duration < 60:
-              raise SystemExit("Erro: vídeo com menos de 60 segundos.")
-          if duration > 1800:
-              raise SystemExit("Erro: vídeo longo excedeu 30 minutos; revisar roteiro.")
-          print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio presente.")
+          # O canal promete vídeos longos de aproximadamente 10 minutos.
+          # Bloqueia uploads curtos ou excessivamente longos em vez de publicar algo enganoso.
+          if duration < 480:
+              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; mínimo de 8 min para o formato longo. Amplie o roteiro.")
+          if duration > 720:
+              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; máximo de 12 min para o formato longo. Revise o roteiro.")
+          print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio e duração compatíveis.")
           PY
       - name: Publicar o vídeo num link público
         env:
