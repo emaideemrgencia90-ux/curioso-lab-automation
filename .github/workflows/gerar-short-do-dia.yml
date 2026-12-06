@@ -33,10 +33,12 @@ jobs:
       - name: Instalar dependências
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install piper-tts pillow numpy
-          curl -L -o pt_BR-cadu-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
-          curl -L -o pt_BR-cadu-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
-          curl -L -o Poppins-Bold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf || true
+          pip install --no-cache-dir piper-tts pillow numpy
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 -o pt_BR-cadu-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 -o pt_BR-cadu-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
+          test -s pt_BR-cadu-medium.onnx
+          test -s pt_BR-cadu-medium.onnx.json
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 2 -o Poppins-Bold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf || true
       - name: Gerar narração e vídeos
         env:
           INICIO: ${{ inputs.inicio }}
@@ -276,7 +278,9 @@ jobs:
                   bgp = subprocess.Popen(bgcmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
               cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                      "-r", str(FPS), "-i", "-", "-i", f"{wdir}/narracao.wav", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                     "-crf", "20", "-c:a", "aac", "-b:a", "128k", "-t", f"{TOTAL:.2f}", f"saida/{nome}.mp4"]
+                     "-crf", "20", "-c:a", "aac", "-b:a", "128k",
+                     "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                     "-t", f"{TOTAL:.2f}", f"saida/{nome}.mp4"]
               p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
               for fi in range(int(TOTAL * FPS)):
                   t = fi / FPS
@@ -319,7 +323,24 @@ jobs:
               arquivo = f"saida/{nome}.mp4"
               if not os.path.exists(arquivo) or os.path.getsize(arquivo) < 100000:
                   raise RuntimeError("Vídeo final ausente ou menor que 100 KB")
-              print("pronto:", nome, round(TOTAL, 1), "s")
+              check = json.loads(subprocess.check_output([
+                  "ffprobe", "-v", "error", "-show_entries",
+                  "stream=codec_type,width,height", "-show_entries", "format=duration",
+                  "-of", "json", arquivo
+              ]).decode("utf-8"))
+              streams = check.get("streams", [])
+              v = next((x for x in streams if x.get("codec_type") == "video"), None)
+              a = next((x for x in streams if x.get("codec_type") == "audio"), None)
+              real_dur = float(check.get("format", {}).get("duration", 0))
+              if not v or not a:
+                  raise RuntimeError("MP4 precisa conter vídeo e áudio.")
+              if (v.get("width"), v.get("height")) != (720, 1280):
+                  raise RuntimeError("Resolução do Short diferente de 720x1280.")
+              if not 10 <= real_dur <= 180:
+                  raise RuntimeError(f"Duração inválida para Short: {real_dur:.1f}s.")
+              if abs(real_dur - TOTAL) > 1.5:
+                  raise RuntimeError("Duração do MP4 diverge da narração.")
+              print("MP4 validado:", nome, round(real_dur, 1), "s, 720x1280, áudio presente")
               fonte = ("\n\nCréditos dos clipes:\n" + "\n".join(creditos_fundo)) if creditos_fundo else ""
               desc = f"{titulo}.\n\n{serie}: curiosidades sobre a Terra explicadas de forma direta.\n\n#shorts #curiosidades #terra #ciencia #natureza{fonte}"
               with open("saida/lista.tsv", "a", encoding="utf-8") as f:
