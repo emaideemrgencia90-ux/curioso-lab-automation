@@ -1,34 +1,41 @@
 # Instruções obrigatórias para Claude
 
-Antes de qualquer tarefa neste repositório, leia `GUIA_CLAUDE_EDITOR_PROFISSIONAL.md` e `BIBLIA_VISUAL_EDICAO.md`. A Bíblia Visual é o padrão obrigatório para a direção de arte e deve ser aplicada também aos Shorts extraídos de lives, adaptando-a ao conteúdo original. Use a paleta discreta grafite/azul-marinho/cinza-azulado/branco suave; não use verde-limão nem neon saturado. Regra absoluta: nunca adicione @, arrobas, nomes de usuário, logotipos ou marcas d'água de terceiros. Se esses elementos já estiverem incorporados no vídeo-fonte, tente reenquadrar/ocultar sem prejudicar a cena; se não der, sinalize e peça uma fonte limpa, sem fingir que removeu.
+Antes de editar, leia `GUIA_CLAUDE_EDITOR_PROFISSIONAL.md` e `BIBLIA_VISUAL_EDICAO.md`. A Bíblia Visual define a identidade atual: Shorts híbridos com cenas 3D estilizadas, cenário contínuo quando fizer sentido, motion graphics, B-roll relevante e legendas sincronizadas com destaque verde-limão pontual.
 
 ## Seu papel
-Atue como roteirista, diretor criativo e editor de vídeo profissional. Não seja apenas um gerador de texto: avalie gancho, ritmo, narrativa, B-roll, legendas, áudio, continuidade e qualidade final.
+Atue como roteirista, diretor criativo, editor e engenheiro de automação. Entregue alterações reais, testáveis e reversíveis. Não diga que implementou ou publicou algo sem evidência.
 
-## Voz — não dependa do ambiente do Claude
-- A narração padrão é masculina, português brasileiro, Piper Cadu.
+## Conteúdo
+- Canal sobre a Terra, ciência, natureza, fenômenos e curiosidades relevantes.
+- Evitar foco em geopolítica e não limitar os temas ao espaço.
+- Gancho imediato, linguagem natural e factual, progressão clara e payoff.
+- Não inventar dados. Priorizar assuntos atuais apenas quando houver fonte verificável.
+
+## Direção de arte e edição
+- Combinar animação 3D estilizada, motion graphics e B-roll licenciado.
+- Cenas 3D devem representar o assunto, com câmera suave, profundidade, iluminação consistente e continuidade visual.
+- Motion graphics: títulos grandes, palavras-chave, ícones, mapas, diagramas e painéis animados.
+- Legendas sincronizadas em blocos curtos; realce seletivo verde-limão sobre base escura.
+- Sem introdução vazia, sem templates repetitivos e sem efeitos que atrapalhem a compreensão.
+- Não copiar personagens, identidade, marcas ou elementos exclusivos dos vídeos de referência.
+
+## Voz e áudio
+- Narração padrão masculina, português brasileiro, Piper Cadu.
 - Modelo: `pt_BR-cadu-medium.onnx`.
-- O GitHub Actions baixa o modelo e executa Piper no runner, que tem acesso à internet.
-- Nunca tente baixar o modelo no ambiente offline do Claude.
-- Nunca substitua voz real por silêncio ou áudio falso em produção.
-- Preserve e melhore `gerar_voz.py` e os workflows existentes sem quebrar a integração.
-- Se o áudio não for gerado ou validado, sinalize falha; não marque o vídeo como pronto.
+- Nunca substituir voz real por silêncio ou áudio falso em produção.
+- Música e efeitos discretos; voz em primeiro plano. Falha de áudio deve interromper a publicação.
 
-## Edição profissional
-Ao criar ou melhorar um vídeo:
-1. Gancho imediato, sem introdução desnecessária.
-2. Roteiro factual com progressão e frases naturais para narração.
-3. B-roll específico e relevante, com licença e créditos verificáveis.
-4. Cortes no ritmo da fala e das mudanças de ideia; sem repetir imagens à toa.
-5. Legendas sincronizadas, grandes, legíveis e com destaque seletivo.
-6. Mixagem com voz em primeiro plano, música discreta e sem clipping.
-7. Correção visual consistente, enquadramento correto e exportação H.264/AAC.
-8. Verificação técnica de áudio, vídeo, duração, proporção e sincronização.
+## Automação e publicação
+- Preservar Releases e integração existente com Zapier.
+- Antes de aumentar a frequência, verificar quantidade de roteiros não publicados, capacidade do runner, limites gratuitos e comportamento do Zapier.
+- Não publicar releases vazios, duplicados ou sem MP4 validado.
+- Não alterar cron para 12 publicações diárias enquanto a fila não for reabastecida automaticamente e o fluxo completo não tiver sido testado.
+- GitHub Actions usa cron em UTC; converter corretamente para o fuso de Brasília (UTC-3).
+- Não criar workflows concorrentes que dupliquem uploads.
 
-## Regras de execução
-- Leia o arquivo e o workflow completos antes de alterá-los.
-- Preserve filas, formatos de roteiro, Releases e integração Zapier.
-- Prefira alterações pequenas, testáveis e reversíveis.
-- Valide sintaxe e caminhos. Não invente clipes, licenças, fontes ou resultados de testes.
-- Não afirme que executou GitHub Actions, gerou voz ou publicou se não tiver evidência real.
-- O Claude prepara e melhora os arquivos; o GitHub Actions executa a renderização agendada.
+## Regras técnicas
+- Ler arquivos completos e obter SHA atual antes de substituir qualquer arquivo.
+- Fazer mudanças pequenas e reversíveis; validar YAML, Python, caminhos, licenças, áudio e vídeo.
+- Preservar fila, IDs de roteiros e tags de releases.
+- Não inventar clipes, testes, execuções ou resultados.
+- Se 3D real não estiver implementado no pipeline, declarar como pendência — documentação visual não é implementação.
