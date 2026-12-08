@@ -1,55 +1,39 @@
-# Bíblia visual — edição premium discreta
+# Bíblia visual — Shorts híbridos 3D + motion graphics
 
-Este é o padrão visual compartilhado para qualquer vídeo produzido ou editado neste projeto. Use o vídeo de referência enviado pelo usuário como norte estético, sem copiar identidade, rosto, textos ou elementos exclusivos do criador original.
+Esta direção substitui a identidade visual anterior. Usar os dois vídeos de referência enviados pelo usuário como inspiração de linguagem visual, sem copiar personagens, marcas, cenas ou elementos exclusivos.
 
-## Direção de arte
-- Linguagem: motion design tecnológico premium, cinematográfico, limpo e discreto.
-- Paleta-base: preto/grafite e azul-marinho profundo; cinza-azulado e branco suave para textos e detalhes. Use azul-petróleo ou azul-aço apenas como acento sutil.
-- Não usar verde-limão, neon saturado ou cores berrantes. Evitar brilhos intensos.
-- Fundo: gradientes escuros muito suaves, textura/partículas quase imperceptíveis e profundidade em camadas. O fundo deve apoiar o assunto, nunca competir com ele.
-- Elementos: cartões e painéis flutuantes, molduras finas e interfaces simuladas somente quando fizerem sentido para a história.
-- Tipografia: sans-serif moderna; títulos curtos, claros e de alto contraste. Branco suave/cinza-claro, com acentos azul-acinzentados discretos.
-- Movimento: entradas com escala e opacidade, deslocamentos suaves, parallax leve, zooms motivados e transições limpas. Evite presets repetidos e efeitos aleatórios.
-- Manter margens, tipografia, cores e animações consistentes. Priorizar acabamento elegante em vez de excesso de efeitos.
+## Identidade visual
+- Linguagem: documentário curto moderno, com animação 3D estilizada e motion graphics integrados.
+- Paleta: preto/grafite e azul-marinho como base; branco para leitura; verde-limão/neon apenas como acento pontual em palavras, linhas e indicadores.
+- Contraste alto, acabamento limpo e cinematográfico. Evitar aparência de template genérico ou excesso de efeitos.
+- Formato vertical 9:16, enquadramento pensado para celular.
 
-## Regra absoluta: nomes de usuário e marcas
-- Nunca adicionar @, arrobas, nomes de usuário, identificadores de redes sociais, logotipos, marcas d'água ou créditos visuais de terceiros como decoração ou assinatura.
-- Nunca inventar atribuição ou marcar perfis de pessoas.
-- Se o material-fonte já tiver um @/marca d'água incorporado, não reproduzir esse elemento em novas camadas. Quando possível, reenquadrar ou ocultar discretamente sem prejudicar o conteúdo.
-- Se não for possível remover/ocultar um identificador incorporado sem danificar a cena, avisar o usuário e pedir uma fonte limpa ou autorização para manter o elemento. Não fingir que foi removido.
-- Créditos obrigatórios de licenciamento devem ficar na descrição/arquivo de créditos, não como @ sobreposto no vídeo, salvo pedido explícito do usuário.
+## Estrutura visual
+- Criar cenas 3D coerentes com o tema: planeta, relevo, oceanos, nuvens, fenômenos naturais, objetos científicos e personagens/avatares explicativos quando fizer sentido.
+- Manter cenário contínuo entre planos relacionados; movimentos de câmera suaves, parallax, profundidade e iluminação consistente.
+- Integrar motion graphics: títulos grandes, palavras-chave animadas, ícones, mapas, diagramas, painéis e elementos de interface.
+- Usar B-roll real/licenciado quando ele mostrar melhor o fenômeno. Combinar B-roll com gráficos e cenas 3D; não substituir toda a realidade por animação.
+- Legendas sincronizadas em blocos curtos, com palavras-chave destacadas em verde-limão. Respeitar margens seguras e não cobrir informação importante.
+- Cortes e transições acompanham a narração. Variar escala, composição e movimento; evitar animação repetitiva.
 
-## Regra de adaptação por conteúdo
-- Em explicadores, tecnologia, ciência e curiosidades: use a identidade de motion design discreta, com B-roll real e painéis gráficos.
-- Em melhores momentos de lives: a imagem original da live deve continuar sendo o foco. Use corte vertical inteligente, reenquadramento do rosto/ação, legendas cinéticas discretas e elementos gráficos mínimos. Não substitua a live inteira por um fundo abstrato.
-- Em temas documentais: priorize B-roll real, mapas, imagens e diagramas relevantes; aplique a identidade visual nos títulos, legendas, molduras e transições.
-- Não force celular, avatar, estrelas ou grade em cenas onde não fazem sentido.
+## Ritmo e narrativa
+1. Abrir diretamente com a imagem mais forte e um gancho curto; sem vinheta ou saudação.
+2. Apresentar uma ideia por vez, com mudança visual relevante quando a informação mudar.
+3. Alternar cenas 3D, B-roll e gráficos conforme a necessidade factual.
+4. Destacar números, locais, comparações e palavras essenciais sem poluir a tela.
+5. Encerrar com conclusão ou payoff. CTA curto apenas quando couber naturalmente.
 
-## Edição e retenção
-1. Abrir no ponto mais forte; sem vinheta, saudação ou introdução vazia.
-2. Cortar pausas longas, hesitações sem valor e repetições, sem mutilar frases ou mudar o sentido.
-3. Variar enquadramento e escala quando a fala muda de ideia; manter cortes compreensíveis.
-4. Usar legendas sincronizadas em blocos curtos. Realçar palavras-chave com cinza-azulado discreto, mantendo contraste e área segura.
-5. Adicionar B-roll ou gráficos que comprovem/ilustrem o que está sendo dito. Nunca usar visual apenas decorativo por muito tempo.
-6. Usar sound design sutil: whooshes e impactos leves apenas quando necessários. Voz sempre em primeiro plano.
-7. Fechar com conclusão ou payoff; CTA curto apenas quando adequado.
+## Áudio
+- Narração masculina em português brasileiro, voz Piper Cadu.
+- Voz sempre clara e em primeiro plano. Música e efeitos discretos, sem competir com a fala.
+- Legendas devem acompanhar a narração real; nunca usar áudio silencioso/falso como substituto.
 
-## Regras técnicas
-- Shorts: 9:16, preferencialmente 1080x1920, H.264, yuv420p, AAC, faststart.
-- Vídeos longos: 16:9, preferencialmente 1920x1080, com capítulos visuais e ritmo variado.
-- Manter texto dentro das margens seguras e longe da área de botões/descrição do Shorts.
-- Não inventar imagens, fatos, créditos, licenças ou resultados.
-- Usar apenas conteúdo próprio ou com autorização/licença compatível.
-- Verificar áudio, sincronização, proporção, legibilidade, quadros pretos e arquivo final antes de marcar como pronto.
+## Qualidade e direitos
+- Usar apenas mídia própria ou com licença compatível e registrar créditos exigidos.
+- Não inventar imagens documentais, fatos, licenças ou créditos.
+- Não inserir @, logotipos ou marcas d'água de terceiros.
+- Verificar áudio, sincronização, legibilidade, duração, proporção, quadros pretos e integridade do MP4 antes de publicar.
+- Não marcar como pronto se qualquer validação essencial falhar.
 
-## Entrega de cada edição
-Entregar o arquivo final renderizado, não apenas uma lista de sugestões. Junto dele, fornecer:
-- título sugerido;
-- legenda/descrição;
-- transcrição/legendas;
-- origem e créditos das mídias externas;
-- relatório dos cortes e verificações;
-- sinalização explícita de qualquer item que precise de revisão humana.
-
-## Referência estética
-Manter a composição vertical premium do vídeo de referência: fundo escuro, profundidade, tipografia limpa, painéis discretos e movimento suave. A paleta deve ser neutra e sóbria, sem verde-limão ou neon. O resultado deve parecer profissional, elegante e legível.
+## Limite técnico
+A especificação visual não significa que o workflow atual já renderize personagens ou ambientes 3D. Só declarar esse recurso implementado depois que o pipeline de renderização correspondente existir e passar por teste real.
