@@ -212,7 +212,8 @@ jobs:
                           try: os.remove(destino)
                           except OSError: pass
                           print("clipe descartado:", str(e)[:100])
-              if not baixados: print("Nenhum clipe compatível; usando fundo alternativo.")
+              if not baixados:
+                  raise RuntimeError("Nenhum clipe com licença compatível foi encontrado. Geração cancelada; nenhum Short será publicado.")
               return baixados, creditos
 
           yy = np.linspace(0, 1, H)[:, None, None]
@@ -231,7 +232,9 @@ jobs:
               nome = f"short-{num:02d}-{slug(titulo)}"
               wdir = f"tmp_{num:02d}"; os.makedirs(wdir, exist_ok=True)
               videos_fundo, creditos_fundo = baixar_fundos(titulo, wdir)
-              video_fundo = videos_fundo[0] if videos_fundo else None
+              if not videos_fundo:
+                  raise RuntimeError("Sem vídeo de fundo licenciado; geração cancelada.")
+              video_fundo = videos_fundo[0]
               durs = []
               for i, s in enumerate(SENTENCES):
                   out = f"{wdir}/s{i}.wav"
