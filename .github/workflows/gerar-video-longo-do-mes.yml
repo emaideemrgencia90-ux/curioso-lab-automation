@@ -287,50 +287,144 @@ jobs:
                   w.writeframes((sig / np.abs(sig).max() * 0.5 * 32767).astype("int16").tobytes())
 
 
+          def buscar_clipe(consulta):
+              import json, urllib.parse, urllib.request, html
+              params = urllib.parse.urlencode({
+                  "action": "query", "generator": "search",
+                  "gsrsearch": "filetype:video " + consulta,
+                  "gsrnamespace": 6, "gsrlimit": 25, "prop": "imageinfo",
+                  "iiprop": "url|mime|size|extmetadata",
+                  "iiextmetadatafilter": "LicenseShortName|Artist",
+                  "format": "json"
+              })
+              req = urllib.request.Request(
+                  "https://commons.wikimedia.org/w/api.php?" + params,
+                  headers={"User-Agent": "TerraLongVideoAutomation/1.0"})
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+              pages = list(data.get("query", {}).get("pages", {}).values())
+              for pg in pages:
+                  info = (pg.get("imageinfo") or [{}])[0]
+                  meta = info.get("extmetadata", {})
+                  lic = html.unescape((meta.get("LicenseShortName") or {}).get("value", ""))
+                  low = lic.lower()
+                  allowed = ("public domain" in low or "cc0" in low or
+                             ("cc by" in low and "sa" not in low and "nc" not in low and "nd" not in low))
+                  url = info.get("url", "")
+                  ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower()
+                  size = int(info.get("size", 0) or 0)
+                  if not allowed or ext not in (".mp4", ".webm", ".ogv", ".mov") or size > 150_000_000:
+                      continue
+                  name = pg.get("title", "").replace("File:", "")
+                  dest = os.path.join("tmp", "footage_" + str(abs(hash(url))) + ext)
+                  if not os.path.exists(dest):
+                      try:
+                          request = urllib.request.Request(url, headers={"User-Agent": "TerraLongVideoAutomation/1.0"})
+                          with urllib.request.urlopen(request, timeout=60) as response, open(dest, "wb") as out:
+                              out.write(response.read())
+                          subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                          "-show_entries", "stream=width,height", "-of", "csv=p=0", dest],
+                                         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                      except Exception:
+                          try: os.remove(dest)
+                          except OSError: pass
+                          continue
+                  artist = html.unescape((meta.get("Artist") or {}).get("value", "Autor não informado"))
+                  page = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(name.replace(" ", "_"))
+                  return dest, f"{name} — {artist} — {lic} — {page}"
+              raise RuntimeError("Nenhum clipe com licença compatível encontrado para: " + consulta)
+          
+          
+          def consulta_cena(slug, i):
+              termos = {
+                  "sistema-solar": ["solar system planets", "Sun space", "Venus planet", "Mars planet",
+                                    "Olympus Mons Mars", "Jupiter planet", "Neptune planet"],
+                  "corpo-humano": ["human body science", "human cells microscope", "human cells microscopy",
+                                   "human heart medical", "blood circulation animation", "DNA molecule",
+                                   "human skin microscope"],
+                  "oceano": ["ocean aerial waves", "underwater ocean", "ocean floor deep sea",
+                             "Mariana Trench underwater", "marine plankton microscope", "whales underwater"]
+              }
+              lista = termos.get(slug, ["nature documentary"])
+              return lista[min(i, len(lista) - 1)]
+          
+          
+          def criar_overlay(c):
+              overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+              d = ImageDraw.Draw(overlay)
+              d.rectangle((0, 760, W, H), fill=(0, 0, 0, 155))
+              blocos = c["texto"]
+              linhas = []
+              for grupo, tamanho, cor in blocos:
+                  for linha in grupo:
+                      linhas.append((linha, min(int(tamanho), 92), COR.get(cor, COR["branco"])))
+              total = sum(tam + 18 for _, tam, _ in linhas)
+              y = 780 + max(0, (260 - total) // 2)
+              for linha, tam, cor in linhas:
+                  f = font(tam)
+                  while d.textlength(linha, font=f) > 1760 and tam > 28:
+                      tam -= 3
+                      f = font(tam)
+                  x = (W - d.textlength(linha, font=f)) / 2
+                  d.text((x, y), linha, font=f, fill=cor, stroke_width=2, stroke_fill=(0, 0, 0, 210))
+                  y += tam + 18
+              return overlay
+          
+          
           def montar(a):
-              os.makedirs("tmp", exist_ok=True); lista = []
+              os.makedirs("tmp", exist_ok=True)
+              lista = []
               capitulos = []
+              creditos = []
               tempo_acumulado = 0.0
-              for i, c in enumerate(a["cenas"], 1):
-                  wav, png, mp4 = f"tmp/n{i}.wav", f"tmp/c{i}.png", f"tmp/c{i}.mp4"
+              cache = {}
+              for i, c in enumerate(a["cenas"]):
+                  consulta = consulta_cena(a["slug"], i)
+                  if consulta not in cache:
+                      cache[consulta] = buscar_clipe(consulta)
+                  clipe, credito = cache[consulta]
+                  if credito not in creditos:
+                      creditos.append(credito)
+                  wav, png, mp4 = f"tmp/n{i+1}.wav", f"tmp/o{i+1}.png", f"tmp/c{i+1}.mp4"
                   narrar(c["fala"], wav)
-                  dur = round(duracao(wav) + 1.0, 2); frames = int(dur * 30)
-                  # Capítulos a cada três cenas, começando em 00:00.
-                  if i == 1 or (i - 1) % 3 == 0:
+                  dur = round(duracao(wav) + 1.0, 2)
+                  frames = int(dur * 30)
+                  if i == 0 or i % 3 == 0:
                       rotulo = " ".join(c["fala"].replace(":", "").split()[:7]).strip(".,!?")
                       segundos = int(tempo_acumulado)
                       capitulos.append(f"{segundos // 60:02d}:{segundos % 60:02d} {rotulo}")
                   tempo_acumulado += dur
-                  cena(c).save(png)
-                  zoom = (f"scale=3840:2160,zoompan=z='1+0.0003*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-                          f":d={frames}:s=1920x1080:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={dur - 0.4}:d=0.4")
-                  run(["ffmpeg", "-y", "-loglevel", "error", "-i", png, "-i", wav,
-                       "-vf", zoom, "-af", f"adelay=350|350,apad,atrim=duration={dur}",
-                       "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", "30",
-                       "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
-                  lista.append(f"file 'c{i}.mp4'")
+                  criar_overlay(c).save(png)
+                  filtro = (
+                      f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
+                      f"crop=1920:1080,setsar=1,fps=30,trim=duration={dur},setpts=PTS-STARTPTS[bg];"
+                      f"[bg][2:v]overlay=0:0:format=auto,format=yuv420p[v]"
+                  )
+                  run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", clipe,
+                       "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro,
+                       "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
+                       "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                       "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
+                  lista.append(f"file 'c{i+1}.mp4'")
               open("tmp/lista.txt", "w").write("\n".join(lista))
-              run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "tmp/lista.txt", "-c", "copy", "tmp/base.mp4"])
-              total = duracao("tmp/base.mp4"); musica(total, "tmp/musica.wav")
+              run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+                   "-i", "tmp/lista.txt", "-c", "copy", "tmp/base.mp4"])
+              total = duracao("tmp/base.mp4")
+              musica(total, "tmp/musica.wav")
               run(["ffmpeg", "-y", "-loglevel", "error", "-i", "tmp/base.mp4", "-i", "tmp/musica.wav",
                    "-filter_complex", "[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]",
                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "video.mp4"])
-              # Thumbnail horizontal criada a partir da primeira cena já renderizada.
-              thumb = Image.open("tmp/c1.png").convert("RGB")
+              thumb = Image.open("tmp/o1.png").convert("RGB")
               thumb.thumbnail((1280, 720), Image.Resampling.LANCZOS)
-              canvas = Image.new("RGB", (1280, 720), (12, 12, 28))
-              canvas.paste(thumb, ((1280 - thumb.width) // 2, (720 - thumb.height) // 2))
-              canvas.save("thumbnail.jpg", quality=92, optimize=True)
+              thumb.save("thumbnail.jpg", quality=92, optimize=True)
               open("titulo.txt", "w", encoding="utf-8").write(a["titulo"])
-              texto_capitulos = "\n".join(capitulos)
-              open("descricao.txt", "w", encoding="utf-8").write(
-                  a["descricao"] + "\n\nCAPÍTULOS\n" + texto_capitulos +
-                  "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades")
-              # Prefixo short- mantém compatibilidade com o gatilho de releases já usado pelo Zapier.
-              # O arquivo continua sendo video.mp4 e o YouTube identifica o formato pela duração/resolução.
+              descricao = a["descricao"] + "\n\nCAPÍTULOS\n" + "\n".join(capitulos)
+              descricao += "\n\nCRÉDITOS DOS VÍDEOS\n" + "\n".join(creditos)
+              descricao += "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades"
+              open("descricao.txt", "w", encoding="utf-8").write(descricao)
               open("slug.txt", "w").write("short-longo-" + a["slug"])
-              print("pronto:", a["slug"], round(total, 1), "segundos")
-
+              print("Vídeo longo montado com filmagens reais licenciadas:", a["slug"], round(total, 1), "segundos")
+          
 
           def ja_publicados():
               if os.environ.get("STUB_TTS"):
