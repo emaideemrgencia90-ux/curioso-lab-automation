@@ -2,7 +2,8 @@ name: Gerar Vídeo Longo do mês
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 16 * * 0'
+    - cron: '0 15 * * 5' # 12:00 sexta-feira, America/Sao_Paulo (UTC-3)
+    - cron: '0 13 * * 0' # 10:00 domingo, America/Sao_Paulo (UTC-3)
 jobs:
   longo:
     runs-on: ubuntu-latest
