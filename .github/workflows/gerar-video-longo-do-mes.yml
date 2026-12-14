@@ -473,7 +473,7 @@ jobs:
               descricao += "\n\nCRÉDITOS DOS VÍDEOS\n" + "\n".join(creditos)
               descricao += "\n\nSegue o canal para mais curiosidades de ciência!\n\n#Ciência #Curiosidades"
               open("descricao.txt", "w", encoding="utf-8").write(descricao)
-              open("slug.txt", "w").write("short-longo-" + a["slug"])
+              open("slug.txt", "w").write("longo-" + a["slug"])
               print("Vídeo longo montado com filmagens reais licenciadas:", a["slug"], round(total, 1), "segundos")
           
 
@@ -482,7 +482,14 @@ jobs:
                   return set(filter(None, os.environ.get("JA_FEITOS", "").split(",")))
               out = subprocess.check_output(["gh", "release", "list", "--repo", os.environ["GITHUB_REPOSITORY"],
                                              "--limit", "300", "--json", "tagName", "-q", ".[].tagName"]).decode().split()
-              return {t.replace("short-longo-", "", 1) for t in out if t.startswith("short-longo-") or t.startswith("longo-")}
+              return {
+                  (t.replace("short-longo-", "", 1) if t.startswith("short-longo-")
+                   else t.replace("longo-", "", 1) if t.startswith("longo-")
+                   else "oceano" if t == "short-long-01"
+                   else t)
+                  for t in out
+                  if t.startswith("short-longo-") or t.startswith("longo-") or t == "short-long-01"
+              }
 
 
           if __name__ == "__main__":
