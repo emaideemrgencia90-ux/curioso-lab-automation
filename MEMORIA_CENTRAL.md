@@ -40,7 +40,9 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 
 ## 4. Frequência e distribuição
 ### Plano mais recente
-- Shorts: **2 por dia**, preferencialmente às **09:00 e 19:00**, horário de Brasília.
+- Shorts: **2 por dia**, às **12:00 e 19:00**, horário de Brasília. Workflow atualizado para esses horários em 14/12/2026.
+- Vídeos longos: dois horários semanais — **sexta-feira às 12:00** e **domingo às 10:00**, horário de Brasília. Workflow atualizado em 14/12/2026; a geração/publicação automática ainda precisa ser validada.
+- Os horários foram escolhidos como ponto de partida com base em estudos agregados de 2026; não são dados específicos da audiência do Aleatory. Confirmar no relatório "Quando seus espectadores estão no YouTube" do YouTube Studio quando houver dados suficientes.
 - Interesse em publicar também no TikTok, reaproveitando o fluxo se a integração estiver disponível e autorizada.
 - Não afirmar que TikTok está conectado ou publicando sem verificação.
 
@@ -123,5 +125,6 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 | Data | Alteração | Estado |
 |---|---|---|
 | 14/12/2026 | Criada memória central do Aleatory | Criado |
+| 14/12/2026 | Shorts alterados para 12h e 19h; longos para sexta 12h e domingo 10h | Workflows atualizados; execução agendada ainda não validada |
 | 14/12/2026 | Estilo visual dos vídeos longos atualizado no workflow | Commit feito; geração completa ainda não validada |
 | 14/12/2026 | Falha de busca de clipe para Júpiter identificada | Correção pendente |
