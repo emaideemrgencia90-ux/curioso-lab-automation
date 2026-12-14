@@ -1,0 +1,127 @@
+# MEMÓRIA CENTRAL — CANAL ALEATORY
+
+> Documento de continuidade do projeto. Atualizar sempre que uma decisão mudar ou uma tarefa for concluída.
+> Última atualização: 14/12/2026.
+> Regra: separar fatos confirmados, decisões atuais, planos e itens não testados. Nunca registrar intenção como execução.
+
+## 1. Identidade
+- Nome atual: **Aleatory**.
+- Tema: fatos, curiosidades e assuntos em alta ligados à Terra, ciência, natureza, geografia e fenômenos interessantes.
+- Não limitar o canal ao espaço nem concentrar o conteúdo em geopolítica.
+- Nomes anteriores: “Fatos e Curiosidades” e “Curioso Lab” (histórico; não são o nome atual).
+- Em 14/12/2026, o usuário informou 21 inscritos. É um registro daquela data, não um número atual garantido.
+
+## 2. Direção editorial
+Priorizar curiosidades reais sobre a Terra, ciência simples, lugares extremos, clima, geologia, oceanos, atmosfera e fenômenos naturais. Assuntos atuais podem entrar quando forem relevantes e verificáveis.
+Evitar sensacionalismo, informações não verificadas, foco exclusivo no Universo ou conteúdo predominantemente geopolítico.
+
+## 3. Identidade visual e edição
+
+### Shorts
+- Incluir clipes/imagens reais relevantes sempre que possível.
+- Edição profissional, dinâmica e orientada à retenção.
+- Legendas sincronizadas com a narração; destacar palavras importantes.
+- Visual neutro/discreto, sem excesso de cores ou aparência genérica de vídeo automático.
+- Não incluir @handles de outros criadores.
+- Evitar template básico de editor.
+
+### Vídeos longos
+- Referência enviada em 14/12/2026: arquivo 1000005800.mp4.
+- Estética: escura/cinematográfica, imagens em tela cheia, cortes dinâmicos, legendas grandes em caixa alta, texto branco com palavras-chave amarelas, tipografia condensada e animação de texto.
+- Adaptar para 16:9 horizontal. Não esticar vídeo vertical.
+- Usar clipes reais relevantes e manter boa legibilidade.
+- Referência é direção visual, não permissão para copiar material protegido.
+
+### Narração
+- Preferência por voz masculina, natural/humana e consistente.
+- Referências mencionadas: Piper/Cadu.
+- O usuário já enviou amostras de voz em conversas anteriores. Localizar os arquivos originais antes de presumir que estão disponíveis.
+- Evitar mudanças perceptíveis de voz no mesmo vídeo.
+
+## 4. Frequência e distribuição
+### Plano mais recente
+- Shorts: **2 por dia**, preferencialmente às **09:00 e 19:00**, horário de Brasília.
+- Interesse em publicar também no TikTok, reaproveitando o fluxo se a integração estiver disponível e autorizada.
+- Não afirmar que TikTok está conectado ou publicando sem verificação.
+
+### Histórico de planos
+- Já houve plano de 1 Short diário às 12:00.
+- Também houve plano de 3 Shorts por semana e 1 vídeo longo por semana.
+- Esses planos antigos não substituem a meta mais recente de 2 Shorts por dia.
+
+## 5. Automação e infraestrutura
+- Repositório: https://github.com/emaideemrgencia90-ux/curioso-lab-automation
+- O repositório contém automações de geração/publicação via GitHub Actions.
+- Objetivo: gerar e publicar com o mínimo possível de intervenção manual.
+- Preferência por soluções gratuitas e evitar APIs/serviços pagos quando possível.
+- Em 11/12/2026, o usuário disse que produção e postagem de Shorts estavam tranquilas. Isso não comprova que todos os cenários de falha foram eliminados.
+- O usuário quer correções e testes sem comprometer o fluxo de Shorts.
+- TikTok é uma integração desejada, não presumir que já esteja configurada.
+
+### Regras operacionais
+1. Ler o arquivo atual no GitHub antes de editar.
+2. Não quebrar workflows de Shorts ao corrigir vídeos longos.
+3. Fazer mudanças pequenas e documentadas.
+4. Executar teste real após cada mudança, quando houver mecanismo disponível.
+5. Conferir logs e artefato de vídeo.
+6. Só declarar resolvido após validar uma execução completa.
+7. Não afirmar que publicou, gerou, conectou ou testou sem confirmação da ferramenta.
+8. Registrar commit, arquivo, resultado e pendências.
+
+## 6. Estado dos vídeos longos — 14/12/2026
+
+### Falha observada
+- A última execução consultada falhou porque não encontrou clipe licenciado para a busca de Júpiter.
+- Isso interrompeu a produção.
+- É diferente de um HTTP 429 mencionado em uma execução mais antiga. Não confundir os incidentes.
+
+### Alteração realizada
+- Arquivo: .github/workflows/gerar-video-longo-do-mes.yml
+- Commit: a9aa9d9071770e9f8c6bfdfae53f12a5e9239407
+- Mensagem: Aplica identidade visual cinematográfica aos vídeos longos
+- Mudança: overlay com faixa escura translúcida, texto maior centralizado, destaque branco/amarelo, sombra/contorno e breve fade-in.
+- Link: https://github.com/emaideemrgencia90-ux/curioso-lab-automation/commit/a9aa9d9071770e9f8c6bfdfae53f12a5e9239407
+
+### Validação
+- A alteração visual foi salva.
+- **Ainda não foi validada por uma geração completa após o commit.**
+- Portanto, a automação de vídeos longos não deve ser declarada totalmente corrigida.
+- Próxima prioridade: tornar a busca de clipes mais resiliente, com consultas/fontes alternativas e tratamento controlado quando um clipe específico não estiver disponível; depois gerar e inspecionar um vídeo completo.
+- Não usar material sem licença adequada; registrar fontes/licenças quando possível.
+
+## 7. Conteúdo e desempenho
+- O usuário observou que curiosidades/assuntos sobre a Terra performavam melhor que Roblox no canal antigo.
+- Catálogo observado em capturas de 13/12/2026 incluía:
+  - Por que existem estações do ano?
+  - Existe um continente escondido sob o gelo?
+  - Como surgem as auroras?
+  - A Terra não é uma esfera perfeita.
+  - O lugar mais seco do planeta.
+  - Por que o céu fica vermelho no pôr do sol?
+  - A Lua está fugindo da Terra.
+- São exemplos observados, não lista completa nem confirmação de desempenho individual.
+- Acompanhar inscritos e métricas reais, sem previsões exageradas.
+
+## 8. Objetivos
+- Crescimento consistente.
+- Melhorar retenção, qualidade visual e narração.
+- Manter Shorts confiáveis.
+- Corrigir e validar vídeos longos com clipes reais.
+- Avaliar TikTok sem presumir integração.
+- Reduzir trabalho manual do usuário.
+
+## 9. Como retomar
+1. Ler este documento.
+2. Verificar o estado atual do GitHub; este arquivo pode estar desatualizado.
+3. Separar concluído, em andamento, planejado e não testado.
+4. Retomar vídeos longos pela busca resiliente de clipes e validação do commit visual.
+5. Preservar o fluxo de Shorts.
+6. Atualizar este documento com data, commit e resultado real após alterações.
+7. Se houver conflito, seguir a instrução mais recente do usuário e atualizar o registro.
+
+## 10. Registro
+| Data | Alteração | Estado |
+|---|---|---|
+| 14/12/2026 | Criada memória central do Aleatory | Criado |
+| 14/12/2026 | Estilo visual dos vídeos longos atualizado no workflow | Commit feito; geração completa ainda não validada |
+| 14/12/2026 | Falha de busca de clipe para Júpiter identificada | Correção pendente |
