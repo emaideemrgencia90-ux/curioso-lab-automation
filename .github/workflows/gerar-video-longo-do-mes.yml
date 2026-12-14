@@ -401,27 +401,29 @@ jobs:
           
           
           def criar_overlay(c):
+              # Referência visual: cenas cinematográficas, faixa escura e texto branco/amarelo.
               overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
               d = ImageDraw.Draw(overlay)
-              d.rectangle((0, 760, W, H), fill=(0, 0, 0, 155))
-              blocos = c["texto"]
+              d.rectangle((0, 735, W, H), fill=(0, 0, 0, 178))
               linhas = []
-              for grupo, tamanho, cor in blocos:
+              for grupo, tamanho, cor in c["texto"]:
                   for linha in grupo:
-                      linhas.append((linha, min(int(tamanho), 92), COR.get(cor, COR["branco"])))
-              total = sum(tam + 18 for _, tam, _ in linhas)
-              y = 780 + max(0, (260 - total) // 2)
+                      linhas.append((linha, min(int(tamanho), 108), COR.get(cor, COR["branco"])))
+              total = sum(tam + 20 for _, tam, _ in linhas) + 24
+              y = 735 + max(10, (345 - total) // 2)
               for linha, tam, cor in linhas:
                   f = font(tam)
-                  while d.textlength(linha, font=f) > 1760 and tam > 28:
+                  while d.textlength(linha, font=f) > 1760 and tam > 30:
                       tam -= 3
                       f = font(tam)
                   x = (W - d.textlength(linha, font=f)) / 2
-                  d.text((x, y), linha, font=f, fill=cor, stroke_width=2, stroke_fill=(0, 0, 0, 210))
-                  y += tam + 18
+                  d.text((x + 3, y + 4), linha, font=f, fill=(0, 0, 0, 235),
+                         stroke_width=5, stroke_fill=(0, 0, 0, 235))
+                  d.text((x, y), linha, font=f, fill=cor,
+                         stroke_width=2, stroke_fill=(0, 0, 0, 230))
+                  y += tam + 20
               return overlay
-          
-          
+
           def montar(a):
               os.makedirs("tmp", exist_ok=True)
               lista = []
@@ -449,7 +451,8 @@ jobs:
                   filtro = (
                       f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
                       f"crop=1920:1080,setsar=1,fps=30,trim=duration={dur},setpts=PTS-STARTPTS[bg];"
-                      f"[bg][2:v]overlay=0:0:format=auto,format=yuv420p[v]"
+                      f"[2:v]format=rgba,fade=t=in:st=0:d=0.28:alpha=1[ov];"
+                      f"[bg][ov]overlay=0:0:format=auto,format=yuv420p[v]"
                   )
                   run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", clipe,
                        "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro,
