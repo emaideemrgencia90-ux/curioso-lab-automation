@@ -288,53 +288,104 @@ jobs:
 
 
           def buscar_clipe(consulta):
-              import json, urllib.parse, urllib.request, html
-              params = urllib.parse.urlencode({
-                  "action": "query", "generator": "search",
-                  "gsrsearch": "filetype:video " + consulta,
-                  "gsrnamespace": 6, "gsrlimit": 25, "prop": "imageinfo",
-                  "iiprop": "url|mime|size|extmetadata",
-                  "iiextmetadatafilter": "LicenseShortName|Artist",
-                  "format": "json"
-              })
-              req = urllib.request.Request(
-                  "https://commons.wikimedia.org/w/api.php?" + params,
-                  headers={"User-Agent": "TerraLongVideoAutomation/1.0"})
-              with urllib.request.urlopen(req, timeout=30) as resp:
-                  data = json.loads(resp.read().decode("utf-8"))
-              pages = list(data.get("query", {}).get("pages", {}).values())
-              for pg in pages:
-                  info = (pg.get("imageinfo") or [{}])[0]
-                  meta = info.get("extmetadata", {})
-                  lic = html.unescape((meta.get("LicenseShortName") or {}).get("value", ""))
-                  low = lic.lower()
-                  allowed = ("public domain" in low or "cc0" in low or
-                             ("cc by" in low and "sa" not in low and "nc" not in low and "nd" not in low))
-                  url = info.get("url", "")
-                  ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower()
-                  size = int(info.get("size", 0) or 0)
-                  if not allowed or ext not in (".mp4", ".webm", ".ogv", ".mov") or size > 150_000_000:
-                      continue
-                  name = pg.get("title", "").replace("File:", "")
-                  dest = os.path.join("tmp", "footage_" + str(abs(hash(url))) + ext)
-                  if not os.path.exists(dest):
+              import json, urllib.parse, urllib.request, urllib.error, html, time
+              # Se a busca específica não encontrar um vídeo com licença compatível,
+              # tenta termos equivalentes antes de interromper a produção.
+              alternativas = [consulta]
+              termos = consulta.lower()
+              if "jupiter" in termos or "júpiter" in termos:
+                  alternativas += ["Jupiter NASA video", "Jupiter spacecraft footage",
+                                   "Jupiter atmosphere video", "Jupiter planet space probe"]
+              elif "olympus mons" in termos:
+                  alternativas += ["Mars NASA rover video", "Mars surface video"]
+              elif "neptune" in termos:
+                  alternativas += ["Neptune NASA video", "Neptune planet animation video"]
+              elif "venus" in termos:
+                  alternativas += ["Venus NASA spacecraft video", "Venus planet surface video"]
+              elif "solar system" in termos:
+                  alternativas += ["NASA solar system planets video", "planets space probe video"]
+
+              vistos = set()
+              for termo in alternativas:
+                  params = urllib.parse.urlencode({
+                      "action": "query", "generator": "search",
+                      "gsrsearch": "filetype:video " + termo,
+                      "gsrnamespace": 6, "gsrlimit": 35, "prop": "imageinfo",
+                      "iiprop": "url|mime|size|extmetadata",
+                      "iiextmetadatafilter": "LicenseShortName|Artist",
+                      "format": "json"
+                  })
+                  req = urllib.request.Request(
+                      "https://commons.wikimedia.org/w/api.php?" + params,
+                      headers={"User-Agent": "TerraLongVideoAutomation/1.1 (licensed video search)"})
+                  data = None
+                  for tentativa in range(4):
                       try:
-                          request = urllib.request.Request(url, headers={"User-Agent": "TerraLongVideoAutomation/1.0"})
-                          with urllib.request.urlopen(request, timeout=60) as response, open(dest, "wb") as out:
-                              out.write(response.read())
-                          subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
-                                          "-show_entries", "stream=width,height", "-of", "csv=p=0", dest],
-                                         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                      except Exception:
-                          try: os.remove(dest)
-                          except OSError: pass
+                          with urllib.request.urlopen(req, timeout=35) as resp:
+                              data = json.loads(resp.read().decode("utf-8"))
+                          break
+                      except urllib.error.HTTPError as e:
+                          if e.code != 429 or tentativa == 3:
+                              print("Busca de clipes falhou:", termo, str(e)[:100])
+                              break
+                          espera = min(15 * (2 ** tentativa), 60)
+                          print(f"Limite de busca atingido; tentando novamente em {espera}s.")
+                          time.sleep(espera)
+                      except Exception as e:
+                          print("Busca de clipes falhou:", termo, str(e)[:100])
+                          break
+                  if data is None:
+                      continue
+
+                  pages = list(data.get("query", {}).get("pages", {}).values())
+                  for pg in pages:
+                      info = (pg.get("imageinfo") or [{}])[0]
+                      meta = info.get("extmetadata", {})
+                      lic = html.unescape((meta.get("LicenseShortName") or {}).get("value", ""))
+                      low = lic.lower()
+                      allowed = ("public domain" in low or "cc0" in low or
+                                 ("cc by" in low and "sa" not in low and "nc" not in low and "nd" not in low))
+                      url = info.get("url", "")
+                      ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower()
+                      size = int(info.get("size", 0) or 0)
+                      mime = str(info.get("mime", "")).lower()
+                      if (not allowed or not mime.startswith("video/") or
+                          ext not in (".mp4", ".webm", ".ogv", ".mov") or
+                          size <= 0 or size > 150_000_000 or not url or url in vistos):
                           continue
-                  artist = html.unescape((meta.get("Artist") or {}).get("value", "Autor não informado"))
-                  page = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(name.replace(" ", "_"))
-                  return dest, f"{name} — {artist} — {lic} — {page}"
-              raise RuntimeError("Nenhum clipe com licença compatível encontrado para: " + consulta)
-          
-          
+                      vistos.add(url)
+                      name = pg.get("title", "").replace("File:", "")
+                      dest = os.path.join("tmp", "footage_" + str(abs(hash(url))) + ext)
+                      if not os.path.exists(dest):
+                          try:
+                              request = urllib.request.Request(
+                                  url, headers={"User-Agent": "TerraLongVideoAutomation/1.1 (licensed video downloader)"})
+                              with urllib.request.urlopen(request, timeout=90) as response, open(dest, "wb") as out:
+                                  total = 0
+                                  while True:
+                                      bloco = response.read(1024 * 1024)
+                                      if not bloco:
+                                          break
+                                      total += len(bloco)
+                                      if total > 150_000_000:
+                                          raise ValueError("arquivo excede 150 MB")
+                                      out.write(bloco)
+                              subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                              "-show_entries", "stream=width,height", "-of", "csv=p=0", dest],
+                                             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                          except Exception as e:
+                              try: os.remove(dest)
+                              except OSError: pass
+                              print("Clipe descartado:", str(e)[:100])
+                              continue
+                      artist = html.unescape((meta.get("Artist") or {}).get("value", "Autor não informado"))
+                      page = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(name.replace(" ", "_"))
+                      print("Clipe licenciado encontrado usando:", termo, "->", name, "(", lic, ")")
+                      return dest, f"{name} — {artist} — {lic} — {page}"
+
+              raise RuntimeError("Nenhum clipe com licença compatível encontrado após buscas alternativas para: " + consulta)
+
+
           def consulta_cena(slug, i):
               termos = {
                   "sistema-solar": ["solar system planets", "Sun space", "Venus planet", "Mars planet",
