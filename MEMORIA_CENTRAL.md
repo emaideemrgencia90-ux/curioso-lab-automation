@@ -128,3 +128,10 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 | 14/12/2026 | Shorts alterados para 12h e 19h; longos para sexta 12h e domingo 10h | Workflows atualizados; execução agendada ainda não validada |
 | 14/12/2026 | Estilo visual dos vídeos longos atualizado no workflow | Commit feito; geração completa ainda não validada |
 | 14/12/2026 | Falha de busca de clipe para Júpiter identificada | Correção pendente |
+## 11. Manual mestre do Claude — 14/12/2026
+- Criado `CLAUDE_AUTOMACAO_CANAL.md` como manual operacional completo para pesquisa, roteiro, produção, edição, voz, licenças, filas, agendamento, publicação, segurança e testes.
+- O arquivo `CLAUDE.md` foi simplificado para funcionar como ponto de entrada e mandar o Claude ler o manual mestre, a memória central e os guias visuais/técnicos.
+- Manual: https://github.com/emaideemrgencia90-ux/curioso-lab-automation/blob/main/CLAUDE_AUTOMACAO_CANAL.md
+- Commit do manual: d1a209ada0fb50d2b19f1cee80461f2c5bcbb106
+- Commit do ponto de entrada: c04b02090d820c4def611865ad5eff05841370aa
+- O manual diferencia Release criada de publicação confirmada no YouTube. Também registra como pendências a auditoria do Zapier para vídeos longos, validação completa do renderizador longo e integração TikTok não confirmada.
