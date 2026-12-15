@@ -44,6 +44,9 @@ Regras:
 - Idioma: português brasileiro.
 - Proposta: curiosidades e fatos verificáveis sobre a Terra, ciência, natureza, geografia, clima, oceanos, fenômenos e assuntos atuais interessantes.
 - Não transformar o canal em conteúdo exclusivamente espacial ou geopolítico.
+- **Escopo global e abrangente:** abordar a Terra inteira, sem exceção editorial por continente, país, região, oceano, bioma ou campo de conhecimento. Incluir geografia física e humana, geologia, relevo, solos, atmosfera, clima, águas continentais e oceânicas, ecossistemas, biodiversidade, evolução, paisagens, culturas, ocupação humana, recursos naturais e mudanças ambientais.
+- Não limitar a pauta ao Brasil ou aos temas mais conhecidos. Alternar regiões de todos os continentes e os cinco oceanos; incluir ilhas, arquipélagos, regiões polares, áreas remotas e ambientes pouco conhecidos.
+- Usar o catálogo `catalogo-100-assuntos-terra.json` como banco inicial de pautas. Ele contém 100 ideias, não roteiros prontos. Pesquisar e desenvolver cada pauta antes de adicionar à fila de produção.
 - Priorizar temas visualmente interessantes, compreensíveis e com uma pergunta ou descoberta clara.
 - Evitar sensacionalismo, clickbait enganoso, desinformação e repetição de assuntos já publicados.
 - A audiência atual e as métricas devem ser consultadas no YouTube Studio quando houver acesso; números antigos não são métricas atuais.
