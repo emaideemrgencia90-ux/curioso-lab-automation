@@ -461,7 +461,12 @@ jobs:
                        "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
                        "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
                   lista.append(f"file 'c{i+1}.mp4'")
-              # A duração é medida pela narração real, não por imagens ou pausas artificiais.\n              if tempo_acumulado < 900:\n                  raise RuntimeError(f"Roteiro curto: narração estimada em {tempo_acumulado/60:.1f} min. Expanda o conteúdo com informações verificáveis até atingir 15–20 min; não use silêncio nem repetição para preencher tempo.")\n              if tempo_acumulado > 1200:\n                  raise RuntimeError(f"Roteiro longo demais: narração estimada em {tempo_acumulado/60:.1f} min. Edite para ficar entre 15 e 20 min.")\n              open("tmp/lista.txt", "w").write("\n".join(lista))
+              # A duração é medida pela narração real, não por imagens ou pausas artificiais.
+              if tempo_acumulado < 900:
+                  raise RuntimeError(f"Roteiro curto: narração estimada em {tempo_acumulado/60:.1f} min. Expanda o conteúdo com informações verificáveis até atingir 15–20 min; não use silêncio nem repetição para preencher tempo.")
+              if tempo_acumulado > 1200:
+                  raise RuntimeError(f"Roteiro longo demais: narração estimada em {tempo_acumulado/60:.1f} min. Edite para ficar entre 15 e 20 min.")
+              open("tmp/lista.txt", "w").write("\n".join(lista))
               run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
                    "-i", "tmp/lista.txt", "-c", "copy", "tmp/base.mp4"])
               total = duracao("tmp/base.mp4")
