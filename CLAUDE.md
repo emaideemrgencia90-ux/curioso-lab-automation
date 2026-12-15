@@ -2,7 +2,7 @@
 
 > **Este é o único arquivo que Claude deve precisar ler para operar o projeto.**
 > Leia tudo antes de executar tarefas. As seções abaixo reúnem o manual operacional, a memória do projeto, a bíblia visual, o guia de edição e as instruções de narração.
-> Última consolidação: 14/12/2026.
+> Última consolidação: 15/12/2026.
 > Repositório: https://github.com/emaideemrgencia90-ux/curioso-lab-automation
 
 ## Regra de leitura e precedência
@@ -70,9 +70,9 @@ Para cada conteúdo:
 - Descrição concisa, hashtags relevantes e créditos obrigatórios.
 
 ### Estrutura narrativa dos vídeos longos
-- Meta editorial atual: aproximadamente 8–12 minutos; o workflow bloqueia vídeos abaixo de 8 ou acima de 12 minutos.
+- Meta editorial atual: **15–20 minutos**. O workflow bloqueia vídeos abaixo de 15 ou acima de 20 minutos.
 - Estrutura sugerida: abertura forte → promessa do vídeo → blocos com progressão → exemplos/demonstrações → síntese/payoff → CTA breve.
-- Cada bloco deve acrescentar informação; evitar repetir a mesma ideia para preencher duração.
+- Cada bloco deve acrescentar informação; evitar repetir a mesma ideia para preencher duração.\n- Planejar aproximadamente 1.900–2.500 palavras faladas por vídeo, ajustando após medir a velocidade real da voz Piper Cadu. O roteiro deve conter explicações, exemplos, contexto e transições verificáveis; nunca usar silêncio, fala repetida ou imagens paradas para atingir a meta.\n- A duração é determinada pela narração real. O workflow interrompe a geração se a narração ficar fora de 15–20 minutos.
 - Planejar capítulos/timestamps com base na duração final real.
 - O assunto deve sustentar o tempo de vídeo sem enrolação. Se não sustentar, escolha outro tema ou proponha formato menor.
 
@@ -162,7 +162,7 @@ Contrato de saída esperado para o integrador:
 Workflow: `.github/workflows/gerar-video-longo-do-mes.yml`.
 - Lê uma fila de assuntos definida dentro do script do workflow.
 - Consulta Releases para não repetir assuntos concluídos.
-- Gera o vídeo e os metadados; verifica MP4, tamanho, presença de vídeo e áudio, 1920x1080 e duração entre 8 e 12 minutos.
+- Gera o vídeo e os metadados; verifica MP4, tamanho, presença de vídeo e áudio, 1920x1080 e duração entre 15 e 20 minutos; também interrompe antes da montagem se a narração real estiver fora dessa faixa.
 - Cria Release com tag `longo-slug`, anexando `video.mp4` e `thumbnail.jpg`.
 - Inclui título, descrição, capítulos e créditos gerados no processo.
 - O workflow confirma que o vídeo foi anexado a uma Release pública. **Isso, sozinho, não prova que o vídeo foi publicado no YouTube.**
