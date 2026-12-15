@@ -1,0 +1,151 @@
+{
+  "titulo": "Catálogo editorial de 100 vídeos longos — Aleatory",
+  "versao": 1,
+  "escopo": "A Terra inteira, sem limitar a pauta a um continente, país, bioma, oceano, ciência ou tipo de fenômeno. Abranger geografia física e humana, geologia, atmosfera, águas, clima, ecossistemas, biodiversidade, evolução, culturas, uso do território e transformações ambientais.",
+  "regra": "Os 100 itens são pautas-base, não roteiros prontos. Antes de produzir cada vídeo, pesquisar fontes confiáveis, conferir fatos e atualidade, elaborar roteiro original de 15–20 minutos com narração real, planejar cenas e verificar licenças de mídia. Variar continentes, oceanos, países e regiões; não tratar uma região como representante de todo o planeta. Temas humanos devem ser informativos e contextualizados, sem transformar o canal em conteúdo exclusivamente geopolítico.",
+  "total": 100,
+  "categorias": [
+    {
+      "categoria": "Geografia física",
+      "quantidade": 22,
+      "assuntos": [
+        "Como os continentes se formaram e continuam mudando",
+        "A história geológica da África",
+        "As grandes cordilheiras da Ásia",
+        "A formação e a diversidade da América do Sul",
+        "A geologia da América do Norte",
+        "As paisagens e formações da Europa",
+        "A Austrália e suas paisagens extremas",
+        "A Antártida: gelo, rocha e lagos escondidos",
+        "Como surgiram as grandes ilhas do planeta",
+        "Vulcões: como nascem, entram em erupção e criam terras",
+        "Terremotos e o movimento das placas tectônicas",
+        "Falhas geológicas que moldam a superfície terrestre",
+        "Montanhas, planaltos e planícies: como se formam",
+        "Cavernas, grutas e rios subterrâneos",
+        "Desertos quentes, frios e polares",
+        "Dunas e a transformação das paisagens pelo vento",
+        "Cânions, vales e grandes escarpas",
+        "Como a erosão transforma as rochas",
+        "Solos: origem, camadas e diversidade pelo mundo",
+        "Minérios e recursos geológicos da Terra",
+        "Glaciações antigas e as marcas deixadas nas paisagens",
+        "Litorais rochosos, praias e a dinâmica das ondas"
+      ]
+    },
+    {
+      "categoria": "Oceanos e águas",
+      "quantidade": 21,
+      "assuntos": [
+        "O Oceano Pacífico e seus extremos",
+        "O Oceano Atlântico: correntes, vida e circulação",
+        "O Oceano Índico e as monções",
+        "O Oceano Ártico e o gelo marinho",
+        "O Oceano Austral e a circulação global",
+        "Fossas oceânicas e o fundo do mar",
+        "Montanhas submarinas e vulcões oceânicos",
+        "Recifes de coral e sua biodiversidade",
+        "Manguezais: florestas entre a terra e o mar",
+        "Estuários, deltas e a chegada dos rios ao oceano",
+        "Grandes rios da África e suas bacias",
+        "A Amazônia: rio, floresta e bacia hidrográfica",
+        "O sistema do Mississippi e outros rios da América do Norte",
+        "O Danúbio, o Reno e os rios europeus",
+        "Os grandes rios da Ásia: Ganges, Yangtzé e Mekong",
+        "Lagos gigantes e lagos mais profundos do planeta",
+        "Aquíferos e reservas subterrâneas de água",
+        "Ciclo da água: da evaporação à chuva",
+        "Geleiras, calotas polares e rios de gelo",
+        "Cachoeiras, corredeiras e cânions fluviais",
+        "Correntes oceânicas e o transporte de calor pelo planeta"
+      ]
+    },
+    {
+      "categoria": "Clima e atmosfera",
+      "quantidade": 12,
+      "assuntos": [
+        "Como funcionam as zonas climáticas da Terra",
+        "El Niño, La Niña e seus efeitos no mundo",
+        "Monções e as estações chuvosas da Ásia e África",
+        "Furacões, tufões e ciclones tropicais",
+        "Tornados e tempestades severas",
+        "Secas extremas e desertificação",
+        "Ondas de calor e frio em diferentes continentes",
+        "Neve, granizo e tempestades de inverno",
+        "Auroras, ventos solares e a atmosfera terrestre",
+        "Nuvens, nevoeiros e fenômenos ópticos do céu",
+        "Como se formam os ventos globais e as correntes de jato",
+        "Microclimas: por que lugares próximos têm climas diferentes"
+      ]
+    },
+    {
+      "categoria": "Ecossistemas e biomas",
+      "quantidade": 15,
+      "assuntos": [
+        "A floresta amazônica e sua diversidade",
+        "A Bacia do Congo e as florestas da África Central",
+        "As florestas boreais do Canadá e da Rússia",
+        "Florestas temperadas da Europa e da Ásia",
+        "As savanas africanas e seus ciclos naturais",
+        "O Cerrado brasileiro e suas adaptações",
+        "A Caatinga e a vida em ambientes semiáridos",
+        "O Pantanal e suas cheias sazonais",
+        "A Mata Atlântica e seus fragmentos",
+        "Pradarias, pampas e estepes do mundo",
+        "Tundra e a vida em regiões geladas",
+        "Recifes, pradarias marinhas e florestas de algas",
+        "Ilhas e espécies que evoluíram isoladas",
+        "Polinizadores e a conexão entre ecossistemas",
+        "Migrações de animais em escala continental"
+      ]
+    },
+    {
+      "categoria": "Vida e evolução",
+      "quantidade": 10,
+      "assuntos": [
+        "A origem e a evolução da vida na Terra",
+        "Extinções em massa e suas causas",
+        "Como os fósseis revelam ambientes antigos",
+        "A evolução dos mamíferos em diferentes continentes",
+        "A diversidade de aves e suas rotas migratórias",
+        "Répteis e anfíbios em ambientes extremos",
+        "A vida microscópica nos solos e oceanos",
+        "Fungos: redes subterrâneas e decomposição",
+        "Animais das profundezas oceânicas",
+        "Espécies invasoras e mudanças nos ecossistemas"
+      ]
+    },
+    {
+      "categoria": "Terra e humanidade",
+      "quantidade": 10,
+      "assuntos": [
+        "Como os seres humanos povoaram os continentes",
+        "Como cidades cresceram junto a rios e costas",
+        "A diversidade de línguas e culturas do planeta",
+        "Agricultura: como diferentes regiões produzem alimentos",
+        "Como a água é distribuída e utilizada no mundo",
+        "Grandes rotas naturais de migração e comércio",
+        "Paisagens transformadas por mineração e energia",
+        "Ilhas, arquipélagos e comunidades isoladas",
+        "Como mapas representam um planeta curvo",
+        "Fusos horários e a rotação da Terra"
+      ]
+    },
+    {
+      "categoria": "Mudanças e futuro",
+      "quantidade": 10,
+      "assuntos": [
+        "Mudanças climáticas: evidências observadas no planeta",
+        "Elevação do nível do mar e regiões costeiras",
+        "Degelo polar e consequências para os oceanos",
+        "Branqueamento de corais e aquecimento marinho",
+        "Incêndios florestais e a recuperação dos ecossistemas",
+        "Restauração de florestas, rios e áreas úmidas",
+        "Poluição do ar, da água e dos solos",
+        "Lixo plástico e seu caminho até o oceano",
+        "Energias renováveis e geografia dos recursos naturais",
+        "Como monitoramos a Terra por satélites e sensores"
+      ]
+    }
+  ]
+}
