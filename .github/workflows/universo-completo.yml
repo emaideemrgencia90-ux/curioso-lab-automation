@@ -1,4 +1,5 @@
-name: Vídeo longo diário
+name: LEGADO — vídeo longo com fundo simples (não usar)
+# LEGADO: use gerar-video-longo-do-mes.yml para a produção principal. Este fluxo antigo não garante filmagens reais nem 15–20 minutos.
 on:
     workflow_dispatch:
 concurrency:
