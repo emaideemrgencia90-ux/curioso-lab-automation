@@ -555,11 +555,11 @@ jobs:
               if not fila:
                   print("A fila de vídeos longos acabou. Nenhum vídeo foi produzido.")
                   with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-                      out.write("produced=false\\n")
+                      out.write("produced=false\n")
               else:
                   montar(fila[0])
                   with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-                      out.write("produced=true\\n")
+                      out.write("produced=true\n")
           PY
       - name: Validar o vídeo gerado
         if: steps.render.outputs.produced == 'true'
