@@ -192,7 +192,7 @@ jobs:
                       lic = texto_limpo((meta.get("LicenseShortName") or {}).get("value"))
                       low = lic.lower()
                       permitido = ("public domain" in low or "cc0" in low or
-                                   ("cc by" in low and "sa" not in low and "nc" not in low and "nd" not in low))
+                                   ("cc by" in low and "nc" not in low and "nd" not in low))
                       url = info.get("url","")
                       if (not permitido or not str(info.get("mime","")).startswith("video/")
                           or int(info.get("width",0) or 0) < 960 or int(info.get("height",0) or 0) < 540
