@@ -154,3 +154,15 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 - Diagnóstico confirmado: `roteiros-longos.json` contém atualmente 554 palavras (oceano profundo), 606 (campo magnético) e 611 (El Niño). Além disso, o workflow ainda contém uma fila antiga com roteiros muito menores e não consome esse JSON. Portanto, a nova validação vai bloquear a produção até que a fila seja ligada a roteiros completos e adequados.
 - **Estado: proteção contra publicação inadequada corrigida; produção de vídeos longos ainda não concluída.** Não foi disparada uma execução, pois o fluxo cria um release público. Nenhum MP4 completo foi validado.
 - Próxima tarefa: substituir a fila antiga por roteiros originais completos de 1.900–2.500 palavras, integrar esses roteiros ao renderizador com cenas e consultas de filmagens alinhadas, validar sintaxe e então fazer um teste controlado sem publicação pública.
+
+## 14. Revisão ampliada da produção de vídeos longos — 16/12/2026
+- Correções no workflow principal `.github/workflows/gerar-video-longo-do-mes.yml`:
+  - Serializa execuções concorrentes para impedir que dois jobs escolham o mesmo próximo roteiro e tentem criar o mesmo release.
+  - Faz primeiro toda a narração e mede a duração real; só depois baixa filmagens e renderiza. Roteiros fora de 15–20 minutos são bloqueados antes da etapa pesada de vídeo.
+  - A fila vazia agora encerra sem tentar validar um MP4 inexistente; validação e release só rodam quando a etapa informa `produced=true`.
+  - Roteiro curto ou fila esgotada gera um resumo explícito no GitHub Actions e não publica nada.
+  - Corrigida a escrita das saídas e do resumo do job.
+- Commits recentes: `6ccd6ad` (pré-validação em duas etapas, concorrência e tratamento de fila), `daa1244` (saída do job), `b952a0c` (bloqueio editorial sem falha falsa), `1323aaa` (resumo do job).
+- Workflows antigos `.github/workflows/longo.yml` e `.github/workflows/universo-completo.yml` foram identificados como LEGADO no nome e nos comentários. Eles usam fundo simples/gradiente e não garantem o padrão de filmagens reais nem 15–20 minutos; não são a produção principal.
+- Bloqueio restante confirmado: a fila principal ainda usa roteiros inline curtos (cerca de 167–258 palavras nos itens não publicados), enquanto `roteiros-longos.json` tem 554–611 palavras e pertence ao fluxo legado. Nenhum dos conjuntos atende à meta de 15–20 minutos. O workflow principal agora não tenta renderizar nem publicar esses roteiros curtos.
+- **Estado real:** estabilidade do fluxo, concorrência, tratamento de fila vazia e validação antecipada corrigidos no código; conteúdo longo ainda precisa ser escrito/integrado. Não foi executada renderização completa nem inspecionado MP4 após essas mudanças. Não declarar produção concluída até validar um vídeo real.
