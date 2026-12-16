@@ -166,3 +166,19 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 - Workflows antigos `.github/workflows/longo.yml` e `.github/workflows/universo-completo.yml` foram identificados como LEGADO no nome e nos comentários. Eles usam fundo simples/gradiente e não garantem o padrão de filmagens reais nem 15–20 minutos; não são a produção principal.
 - Bloqueio restante confirmado: a fila principal ainda usa roteiros inline curtos (cerca de 167–258 palavras nos itens não publicados), enquanto `roteiros-longos.json` tem 554–611 palavras e pertence ao fluxo legado. Nenhum dos conjuntos atende à meta de 15–20 minutos. O workflow principal agora não tenta renderizar nem publicar esses roteiros curtos.
 - **Estado real:** estabilidade do fluxo, concorrência, tratamento de fila vazia e validação antecipada corrigidos no código; conteúdo longo ainda precisa ser escrito/integrado. Não foi executada renderização completa nem inspecionado MP4 após essas mudanças. Não declarar produção concluída até validar um vídeo real.
+
+## 15. Reconstrução da fila de vídeos longos e correções adicionais — 16/12/2026
+- Roteiros longos completos adicionados a `roteiros-longos.json`:
+  - `oceano`: 2.539 palavras no texto principal.
+  - `campo-magnetico`: 2.354 palavras.
+  - `el-nino`: 2.341 palavras.
+  - Com chamada e encerramento, os três permanecem dentro da faixa editorial de 1.800–2.600 palavras.
+- O workflow principal agora lê `roteiros-longos.json` por meio de `carregar_assuntos()`, divide o conteúdo em cenas e associa consultas visuais por tema. A fila deixa de depender dos roteiros curtos hardcoded no YAML.
+- Corrigido um erro importante no FFmpeg concat: a lista agora aponta para `tmp/cN.mp4`, que é onde os segmentos são realmente gravados.
+- Corrigido o mapeamento visual para distribuir as consultas ao longo de todas as cenas, em vez de repetir apenas a última consulta depois do sétimo segmento.
+- Adicionadas buscas alternativas de filmagens para campo magnético/auroras e El Niño/Pacífico.
+- Adicionado `actions/checkout@v4`: sem checkout, o runner não teria o arquivo JSON disponível no diretório de trabalho.
+- A fila agora pula roteiros fora da faixa de palavras e escolhe o próximo roteiro elegível; a duração real da narração ainda é medida antes do render e precisa ficar entre 15 e 20 minutos.
+- Criado `.github/workflows/validar-video-longo.yml` para validar JSON, faixa de palavras, YAML e sintaxe Python embutida antes de considerar alterações válidas.
+- Commits relevantes desta etapa: `cced77c` (oceano), `fc874fe` (campo magnético), `df58c6d` (El Niño), `30ecdfc` (concat e distribuição visual), `b4743bc` (integração JSON), `c34e22c` (checkout), `6d90b2d` (buscas alternativas), `a5016fa` e `98bf629` (fila e saídas), `22a1d79` e `6cceff2` (validador).
+- **Estado real:** conteúdo dos três roteiros e integração do JSON concluídos no repositório; correções técnicas adicionais registradas. Ainda não há evidência de execução do novo validador nem de renderização completa/MP4 inspecionado. A busca de filmagens pode bloquear uma execução se o Wikimedia Commons não tiver clipes adequados com licença compatível; o workflow deve falhar sem publicar um vídeo incompleto.
