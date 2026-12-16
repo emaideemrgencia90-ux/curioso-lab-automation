@@ -182,3 +182,10 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 - Criado `.github/workflows/validar-video-longo.yml` para validar JSON, faixa de palavras, YAML e sintaxe Python embutida antes de considerar alterações válidas.
 - Commits relevantes desta etapa: `cced77c` (oceano), `fc874fe` (campo magnético), `df58c6d` (El Niño), `30ecdfc` (concat e distribuição visual), `b4743bc` (integração JSON), `c34e22c` (checkout), `6d90b2d` (buscas alternativas), `a5016fa` e `98bf629` (fila e saídas), `22a1d79` e `6cceff2` (validador).
 - **Estado real:** conteúdo dos três roteiros e integração do JSON concluídos no repositório; correções técnicas adicionais registradas. Ainda não há evidência de execução do novo validador nem de renderização completa/MP4 inspecionado. A busca de filmagens pode bloquear uma execução se o Wikimedia Commons não tiver clipes adequados com licença compatível; o workflow deve falhar sem publicar um vídeo incompleto.
+
+## 16. Validação CI e render de teste — 16/12/2026
+- Commit de teste: `81885be011e190a191d9ab37b540e4fe525c9052`.
+- Execução do validador: run `49752001165`, concluída com sucesso. Logs confirmam: oceano 2.565 palavras; campo magnético 2.380; El Niño 2.367; YAML válido; JSON válido; sintaxe Python do renderizador compilada.
+- Execução de renderização sem publicação: run `49752001124`, iniciada por push. O evento push não satisfaz a condição de publicação; o MP4, se validado, será salvo como artefato privado por sete dias. No momento deste registro, a etapa de renderização ainda está em andamento; ainda não há MP4 validado.
+- Página da execução: https://github.com/emaideemrgencia90-ux/curioso-lab-automation/actions/runs/49752001124
+- A validação CI não substitui a revisão visual do vídeo final. Só marcar a produção como concluída após o render terminar, o MP4 passar no ffprobe (áudio, vídeo, 1920x1080 e 15–20 min) e o artefato ser inspecionado.
