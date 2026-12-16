@@ -66,8 +66,11 @@ jobs:
           for required in (
               "uses: actions/checkout@v4",
               "ASSUNTOS = carregar_assuntos()",
-              'lista.append(f"file \'tmp/c{i+1}.mp4\'")',
+              'lista.append("file \'" + os.path.abspath(mp4) + "\'")',
               "return lista[i % len(lista)]",
+              "def titulo_relevante(nome):",
+              'else "campo-magnetico" if t == "short-long-02"',
+              '"-frames:v", "1"',
               "default: false",
               "uses: actions/upload-artifact@v4",
               "github.event_name == 'schedule' || inputs.publicar == true",
