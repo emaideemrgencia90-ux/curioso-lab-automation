@@ -23,7 +23,7 @@ permissions:
   contents: write
 concurrency:
   group: shorts-production
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   shorts:
     runs-on: ubuntu-latest
