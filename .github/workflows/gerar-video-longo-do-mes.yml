@@ -372,6 +372,14 @@ jobs:
               elif "ocean" in termos or "underwater" in termos or "marine" in termos or "whale" in termos:
                   alternativas += ["NOAA deep sea exploration video", "underwater ocean documentary footage",
                                    "deep ocean remotely operated vehicle video", "marine life underwater video"]
+              elif any(p in termos for p in ("magnetic", "magnetosphere", "aurora", "solar wind", "geomagnetic")):
+                  alternativas += ["aurora borealis video", "Earth magnetosphere space weather video",
+                                   "solar wind visualization video", "geomagnetic storm aurora footage",
+                                   "Earth from space aurora video"]
+              elif any(p in termos for p in ("el nino", "pacific", "trade winds", "upwelling", "sea surface temperature")):
+                  alternativas += ["Pacific Ocean satellite video", "Pacific ocean currents video",
+                                   "ocean upwelling South America video", "weather satellite clouds Pacific",
+                                   "tropical Pacific sea surface video"]
               elif "human" in termos or "cell" in termos or "heart" in termos or "dna" in termos:
                   alternativas += ["human anatomy educational video", "microscopic human cells video",
                                    "DNA microscopy scientific video", "human heart medical footage"]
