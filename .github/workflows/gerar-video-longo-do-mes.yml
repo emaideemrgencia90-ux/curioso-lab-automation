@@ -320,6 +320,12 @@ jobs:
                   alternativas += ["Venus NASA spacecraft video", "Venus planet surface video"]
               elif "solar system" in termos:
                   alternativas += ["NASA solar system planets video", "planets space probe video"]
+              elif "ocean" in termos or "underwater" in termos or "marine" in termos or "whale" in termos:
+                  alternativas += ["NOAA deep sea exploration video", "underwater ocean documentary footage",
+                                   "deep ocean remotely operated vehicle video", "marine life underwater video"]
+              elif "human" in termos or "cell" in termos or "heart" in termos or "dna" in termos:
+                  alternativas += ["human anatomy educational video", "microscopic human cells video",
+                                   "DNA microscopy scientific video", "human heart medical footage"]
 
               vistos = set()
               for termo in alternativas:
@@ -441,6 +447,14 @@ jobs:
               return overlay
 
           def montar(a):
+              # Pré-validação editorial: interrompe antes de baixar mídia ou sintetizar voz.
+              # 1.900–2.500 palavras é a faixa de planejamento para 15–20 min.
+              palavras = sum(len(c["fala"].split()) for c in a["cenas"])
+              if not 1900 <= palavras <= 2500:
+                  raise RuntimeError(
+                      f"Roteiro inválido para 15–20 min: {palavras} palavras. "
+                      "Expanda/revise o roteiro com conteúdo factual original; não use repetição."
+                  )
               os.makedirs("tmp", exist_ok=True)
               lista = []
               capitulos = []
@@ -451,19 +465,11 @@ jobs:
                   consulta = consulta_cena(a["slug"], i)
                   wav, png, mp4 = f"tmp/n{i+1}.wav", f"tmp/o{i+1}.png", f"tmp/c{i+1}.mp4"
                   narrar(c["fala"], wav)
-                  modo_visual = "clipe"
-                  try:
-                      if consulta not in cache:
-                          cache[consulta] = buscar_clipe(consulta)
-                      clipe, credito = cache[consulta]
-                  except Exception as erro:
-                      # Não interrompe o vídeo inteiro por uma única busca sem resultado.
-                      # Usa ilustração gráfica identificada como ilustração, nunca como filmagem real.
-                      modo_visual = "ilustracao"
-                      clipe = f"tmp/ilustracao{i+1}.png"
-                      cena(c).save(clipe)
-                      credito = f"Ilustração gráfica gerada pelo projeto para a cena: {consulta}."
-                      print(f"AVISO: sem clipe licenciado para '{consulta}'. Usando ilustração animada. Motivo: {str(erro)[:180]}")
+                  # Regra editorial do canal: usar somente filmagens reais licenciadas.
+                  # Se faltar um clipe adequado, interrompe sem criar/publicar um vídeo incompleto.
+                  if consulta not in cache:
+                      cache[consulta] = buscar_clipe(consulta)
+                  clipe, credito = cache[consulta]
                   if credito not in creditos:
                       creditos.append(credito)
                   dur = round(duracao(wav) + 1.0, 2)
@@ -480,24 +486,11 @@ jobs:
                       f"[2:v]format=rgba,fade=t=in:st=0:d=0.28:alpha=1[ov];"
                       f"[bg][ov]overlay=0:0:format=auto,format=yuv420p[v]"
                   )
-                  if modo_visual == "clipe":
-                      run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", clipe,
-                           "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro,
-                           "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
-                           "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-                           "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
-                  else:
-                      filtro_ilustracao = (
-                          f"[0:v]zoompan=z='min(zoom+0.0005,1.08)':d=1:s=1920x1080:fps=30,"
-                          f"trim=duration={dur},setpts=PTS-STARTPTS[bg];"
-                          f"[2:v]format=rgba,fade=t=in:st=0:d=0.28:alpha=1[ov];"
-                          f"[bg][ov]overlay=0:0:format=auto,format=yuv420p[v]"
-                      )
-                      run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", clipe,
-                           "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro_ilustracao,
-                           "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
-                           "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-                           "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
+                  run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", clipe,
+                       "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro,
+                       "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
+                       "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                       "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
                   lista.append(f"file 'c{i+1}.mp4'")
               # A duração é medida pela narração real, não por imagens ou pausas artificiais.
               if tempo_acumulado < 900:
