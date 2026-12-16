@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '0 15 * * 5' # 12:00 sexta-feira, America/Sao_Paulo (UTC-3)
     - cron: '0 13 * * 0' # 10:00 domingo, America/Sao_Paulo (UTC-3)
+concurrency:
+  group: producao-video-longo
+  cancel-in-progress: false
 jobs:
   longo:
     runs-on: ubuntu-latest
@@ -20,6 +23,7 @@ jobs:
           test -s pt_BR-cadu-medium.onnx
           test -s pt_BR-cadu-medium.onnx.json
       - name: Gerar o próximo vídeo longo da fila
+        id: render
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -447,38 +451,55 @@ jobs:
               return overlay
 
           def montar(a):
-              # Pré-validação editorial: interrompe antes de baixar mídia ou sintetizar voz.
-              # 1.900–2.500 palavras é a faixa de planejamento para 15–20 min.
+              if not a.get("cenas"):
+                  raise RuntimeError("Roteiro sem cenas; produção cancelada.")
               palavras = sum(len(c["fala"].split()) for c in a["cenas"])
-              if not 1900 <= palavras <= 2500:
+              if palavras < 1400 or palavras > 2600:
                   raise RuntimeError(
-                      f"Roteiro inválido para 15–20 min: {palavras} palavras. "
-                      "Expanda/revise o roteiro com conteúdo factual original; não use repetição."
+                      f"Roteiro fora da faixa editorial: {palavras} palavras. "
+                      "Para 15–20 min, amplie com conteúdo factual original; não repita nem use silêncio."
                   )
               os.makedirs("tmp", exist_ok=True)
               lista = []
               capitulos = []
               creditos = []
-              tempo_acumulado = 0.0
               cache = {}
+              duracoes = []
+              tempo_acumulado = 0.0
+
+              # ETAPA 1: sintetiza todas as falas e mede a duração real antes de baixar
+              # qualquer filmagem ou renderizar cenas. Evita desperdiçar minutos de CPU
+              # num roteiro que não alcança a duração editorial.
+              for i, c in enumerate(a["cenas"]):
+                  wav = f"tmp/n{i+1}.wav"
+                  narrar(c["fala"], wav)
+                  dur = round(duracao(wav) + 1.0, 2)
+                  duracoes.append(dur)
+                  if i == 0 or i % 3 == 0:
+                      rotulo = " ".join(c["fala"].replace(":", "").split()[:7]).strip(".,!?")
+                      capitulos.append(f"{int(tempo_acumulado)//60:02d}:{int(tempo_acumulado)%60:02d} {rotulo}")
+                  tempo_acumulado += dur
+
+              if tempo_acumulado < 900:
+                  raise RuntimeError(
+                      f"Narração com {tempo_acumulado/60:.1f} min; mínimo de 15 min. "
+                      "Amplie o roteiro com informações verificáveis."
+                  )
+              if tempo_acumulado > 1200:
+                  raise RuntimeError(
+                      f"Narração com {tempo_acumulado/60:.1f} min; máximo de 20 min. Revise o roteiro."
+                  )
+
+              # ETAPA 2: somente após validar a duração, procura mídia e renderiza.
               for i, c in enumerate(a["cenas"]):
                   consulta = consulta_cena(a["slug"], i)
                   wav, png, mp4 = f"tmp/n{i+1}.wav", f"tmp/o{i+1}.png", f"tmp/c{i+1}.mp4"
-                  narrar(c["fala"], wav)
-                  # Regra editorial do canal: usar somente filmagens reais licenciadas.
-                  # Se faltar um clipe adequado, interrompe sem criar/publicar um vídeo incompleto.
                   if consulta not in cache:
                       cache[consulta] = buscar_clipe(consulta)
                   clipe, credito = cache[consulta]
                   if credito not in creditos:
                       creditos.append(credito)
-                  dur = round(duracao(wav) + 1.0, 2)
-                  frames = int(dur * 30)
-                  if i == 0 or i % 3 == 0:
-                      rotulo = " ".join(c["fala"].replace(":", "").split()[:7]).strip(".,!?")
-                      segundos = int(tempo_acumulado)
-                      capitulos.append(f"{segundos // 60:02d}:{segundos % 60:02d} {rotulo}")
-                  tempo_acumulado += dur
+                  dur = duracoes[i]
                   criar_overlay(c).save(png)
                   filtro = (
                       f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
@@ -492,11 +513,7 @@ jobs:
                        "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
                        "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
                   lista.append(f"file 'c{i+1}.mp4'")
-              # A duração é medida pela narração real, não por imagens ou pausas artificiais.
-              if tempo_acumulado < 900:
-                  raise RuntimeError(f"Roteiro curto: narração estimada em {tempo_acumulado/60:.1f} min. Expanda o conteúdo com informações verificáveis até atingir 15–20 min; não use silêncio nem repetição para preencher tempo.")
-              if tempo_acumulado > 1200:
-                  raise RuntimeError(f"Roteiro longo demais: narração estimada em {tempo_acumulado/60:.1f} min. Edite para ficar entre 15 e 20 min.")
+
               open("tmp/lista.txt", "w").write("\n".join(lista))
               run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
                    "-i", "tmp/lista.txt", "-c", "copy", "tmp/base.mp4"])
@@ -515,8 +532,6 @@ jobs:
               open("descricao.txt", "w", encoding="utf-8").write(descricao)
               open("slug.txt", "w").write("longo-" + a["slug"])
               print("Vídeo longo montado com filmagens reais licenciadas:", a["slug"], round(total, 1), "segundos")
-          
-
           def ja_publicados():
               if os.environ.get("STUB_TTS"):
                   return set(filter(None, os.environ.get("JA_FEITOS", "").split(",")))
@@ -538,11 +553,16 @@ jobs:
               if os.environ.get("SO_ESTE"):
                   fila = [a for a in ASSUNTOS if a["slug"] == os.environ["SO_ESTE"]]
               if not fila:
-                  print("A fila de vídeos longos acabou. Peça novos assuntos para o Claude.")
+                  print("A fila de vídeos longos acabou. Nenhum vídeo foi produzido.")
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                      out.write("produced=false\\n")
               else:
                   montar(fila[0])
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                      out.write("produced=true\\n")
           PY
       - name: Validar o vídeo gerado
+        if: steps.render.outputs.produced == 'true'
         run: |
           set -euo pipefail
           test -s video.mp4
@@ -573,6 +593,7 @@ jobs:
           print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio e duração compatíveis.")
           PY
       - name: Publicar o vídeo num link público
+        if: steps.render.outputs.produced == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
