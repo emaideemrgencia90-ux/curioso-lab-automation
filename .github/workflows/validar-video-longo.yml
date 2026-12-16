@@ -72,12 +72,12 @@ jobs:
               if required not in workflow_text:
                   raise SystemExit(f"ERRO: correção obrigatória ausente: {required}")
 
-          marker = "          python3 - <<'PY'\\n"
+          marker = "          python3 - <<'PY'\n"
           start = workflow_text.find(marker)
           if start < 0:
               raise SystemExit("ERRO: bloco Python de renderização não encontrado.")
           start += len(marker)
-          end_marker = "          PY\\n      - name: Validar o vídeo gerado"
+          end_marker = "          PY\n      - name: Validar o vídeo gerado"
           end = workflow_text.find(end_marker, start)
           if end < 0:
               raise SystemExit("ERRO: fim do bloco Python de renderização não encontrado.")
