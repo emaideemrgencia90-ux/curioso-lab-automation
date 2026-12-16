@@ -1,5 +1,10 @@
 name: Gerar Vídeo Longo do mês
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gerar-video-longo-do-mes.yml"
+      - "roteiros-longos.json"
   workflow_dispatch:
     inputs:
       publicar:
@@ -684,7 +689,7 @@ jobs:
           print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio e duração compatíveis.")
           PY
       - name: Guardar vídeo para revisão (execução manual)
-        if: steps.render.outputs.produced == 'true' && github.event_name == 'workflow_dispatch'
+        if: steps.render.outputs.produced == 'true' && github.event_name != 'schedule'
         uses: actions/upload-artifact@v4
         with:
           name: video-longo-revisao-${{ github.run_number }}
