@@ -17,7 +17,7 @@ on:
     - cron: '0 13 * * 0' # 10:00 domingo, America/Sao_Paulo (UTC-3)
 concurrency:
   group: producao-video-longo
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   longo:
     runs-on: ubuntu-latest
