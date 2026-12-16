@@ -189,3 +189,15 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 - Execução de renderização sem publicação: run `49752001124`, iniciada por push. O evento push não satisfaz a condição de publicação; o MP4, se validado, será salvo como artefato privado por sete dias. No momento deste registro, a etapa de renderização ainda está em andamento; ainda não há MP4 validado.
 - Página da execução: https://github.com/emaideemrgencia90-ux/curioso-lab-automation/actions/runs/49752001124
 - A validação CI não substitui a revisão visual do vídeo final. Só marcar a produção como concluída após o render terminar, o MP4 passar no ffprobe (áudio, vídeo, 1920x1080 e 15–20 min) e o artefato ser inspecionado.
+
+## 17. Diagnóstico do primeiro render e correção da busca visual — 16/12/2026
+- O primeiro teste de renderização (run `49752001124`) passou pela instalação e geração/medição da narração, mas falhou ao buscar a quarta filmagem de campo magnético.
+- Causa identificada nos logs: o Wikimedia Commons retornou um arquivo sobre fusão de estrelas de nêutrons para a busca de campo magnético; o filtro antigo aceitava resultados apenas por licença/MIME, sem conferir relevância do título. Depois, a busca não encontrou clipe para "Earth core science animation".
+- Correções no workflow (commit `860e42d`):
+  - Adicionado filtro de relevância por assunto, rejeitando resultados obviamente fora de contexto (por exemplo, fusão de estrelas de nêutrons ou magnetosfera de Marte para cenas da Terra).
+  - Ampliadas alternativas de busca para auroras, magnetosfera terrestre, núcleo da Terra, El Niño e oceano.
+  - Corrigido o reconhecimento do release antigo `short-long-02` como `campo-magnetico`, evitando repetir um vídeo já existente.
+  - Lista do FFmpeg agora usa caminhos absolutos dos segmentos.
+  - Thumbnail agora é extraída de um frame real do MP4 final, não apenas do overlay transparente.
+- O validador CI atualizado (run `49752574158`) concluiu com sucesso após essas mudanças.
+- Segundo teste de renderização sem publicação: run `49752552987`. No momento deste registro, a renderização ainda está em andamento; aguardar resultado e inspecionar logs/artefato.
