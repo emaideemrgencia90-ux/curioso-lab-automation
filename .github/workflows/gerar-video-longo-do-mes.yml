@@ -553,13 +553,31 @@ jobs:
               if os.environ.get("SO_ESTE"):
                   fila = [a for a in ASSUNTOS if a["slug"] == os.environ["SO_ESTE"]]
               if not fila:
-                  print("A fila de vídeos longos acabou. Nenhum vídeo foi produzido.")
+                  motivo = "Fila esgotada: nenhum vídeo novo disponível."
+                  print(motivo)
                   with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
                       out.write("produced=false\n")
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                      out.write("## Vídeo longo não gerado\\n\\n" + motivo + "\\n")
               else:
-                  montar(fila[0])
-                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-                      out.write("produced=true\n")
+                  proximo = fila[0]
+                  palavras = sum(len(c["fala"].split()) for c in proximo["cenas"])
+                  if not 1400 <= palavras <= 2600:
+                      motivo = (
+                          f"Fila bloqueada em '{proximo['titulo']}': roteiro tem {palavras} palavras; "
+                          "a meta de 15–20 minutos exige roteiro ampliado e validado."
+                      )
+                      print("PENDÊNCIA EDITORIAL:", motivo)
+                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                          out.write("produced=false\n")
+                      with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                          out.write("## Vídeo longo não gerado\\n\\n" + motivo + "\\n")
+                  else:
+                      montar(proximo)
+                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                          out.write("produced=true\n")
+                      with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                          out.write("## Vídeo longo gerado\\n\\nRoteiro aprovado na pré-validação; MP4 seguirá para validação técnica.\\n")
           PY
       - name: Validar o vídeo gerado
         if: steps.render.outputs.produced == 'true'
