@@ -27,6 +27,7 @@ concurrency:
 jobs:
   shorts:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v4
@@ -327,6 +328,8 @@ jobs:
               for fi in range(int(TOTAL * FPS)):
                   t = fi / FPS
                   raw = bgp.stdout.read(W * H * 3) if bgp else b""
+                  if bgp and len(raw) != W * H * 3:
+                      raise RuntimeError("O clipe de fundo terminou antes do vídeo; produção cancelada para não gerar Short sem filmagem real.")
                   if len(raw) == W * H * 3:
                       img = Image.frombytes("RGB", (W,H), raw).convert("RGBA")
                       img.alpha_composite(Image.new("RGBA", (W,H), (4,8,20,112)))
@@ -357,7 +360,10 @@ jobs:
                           img.alpha_composite(im, (int(x + (wd - im.width) / 2),
                                                    int(y + (1 - ease(k)) * 40 - out * 30 + (FS * 1.45 - im.height) / 2)))
                   p.stdin.write(np.asarray(img.convert("RGB")).tobytes())
-              p.stdin.close(); p.wait()
+              p.stdin.close()
+              codigo_ffmpeg = p.wait()
+              if codigo_ffmpeg != 0:
+                  raise RuntimeError(f"FFmpeg encerrou com código {codigo_ffmpeg}; vídeo descartado.")
               if bgp:
                   bgp.stdout.close()
                   bgp.terminate()
