@@ -135,3 +135,12 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 - Commit do manual: d1a209ada0fb50d2b19f1cee80461f2c5bcbb106
 - Commit do ponto de entrada: c04b02090d820c4def611865ad5eff05841370aa
 - O manual diferencia Release criada de publicação confirmada no YouTube. Também registra como pendências a auditoria do Zapier para vídeos longos, validação completa do renderizador longo e integração TikTok não confirmada.
+
+## 12. Correção técnica do renderizador longo — 16/12/2026
+- Commit: 01959c670636c1847714dedffedaa400c6b2c853.
+- Arquivo alterado: `.github/workflows/gerar-video-longo-do-mes.yml`.
+- A busca de clipes agora tem fallback por cena: quando não encontra mídia licenciada, cria uma ilustração gráfica animada e identifica isso nos créditos, em vez de cancelar todo o vídeo. Não apresenta ilustração como filmagem real.
+- A trilha musical passou a ser gerada em blocos de 10 segundos para reduzir o pico de memória em vídeos longos.
+- Limite do job aumentado de 90 para 180 minutos.
+- **Ainda não validado por execução completa.** A fila embutida no workflow contém roteiros muito curtos (aprox. 167–258 palavras por assunto), incompatíveis com a meta atual de 15–20 minutos (aprox. 1.900–2.500 palavras). Esse bloqueio editorial precisa ser corrigido antes de uma geração completa passar pela validação de duração.
+- Não declarar produção longa concluída até expandir os roteiros, executar o workflow e inspecionar o MP4 final.
