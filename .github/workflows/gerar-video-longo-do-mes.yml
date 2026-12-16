@@ -384,6 +384,12 @@ jobs:
                       "tropical Pacific sea surface video", "El Nino climate video",
                       "equatorial Pacific ocean video", "trade winds ocean video"
                   ]
+              elif any(p in termos for p in ("rain", "cloud", "weather", "storm", "precipitation", "atmosphere")):
+                  alternativas += [
+                      "weather satellite clouds video", "rain clouds timelapse video",
+                      "storm clouds aerial video", "NOAA weather satellite animation",
+                      "South America weather satellite clouds", "cloud formation video"
+                  ]
               elif any(p in termos for p in ("ocean", "underwater", "marine", "whale", "trench", "plankton", "hydrothermal")):
                   alternativas += [
                       "NOAA deep sea exploration video", "underwater ocean documentary footage",
@@ -413,6 +419,9 @@ jobs:
                       if any(p in n for p in ("neutron", "binary", "merger", "mars", "jupiter", "saturn")):
                           return False
                       return any(p in n for p in ("earth", "aurora", "magnet", "geomagnetic", "solar wind"))
+                  if any(p in q for p in ("rain", "cloud", "weather", "storm", "precipitation", "atmosphere")):
+                      return any(p in n for p in ("rain", "cloud", "weather", "storm", "precipitation",
+                                                   "atmosphere", "satellite", "hurricane", "monsoon"))
                   if any(p in q for p in ("ocean", "underwater", "marine", "whale", "trench", "plankton", "hydrothermal")):
                       return any(p in n for p in ("ocean", "sea", "underwater", "marine", "whale", "trench",
                                                    "plankton", "hydrothermal", "deep sea", "submersible", "fish"))
