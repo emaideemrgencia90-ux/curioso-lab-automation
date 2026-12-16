@@ -262,8 +262,12 @@ jobs:
 
 
           def duracao(p):
-              return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                                    "-of", "csv=p=0", p]).decode().strip())
+              valor = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                                "-of", "csv=p=0", p]).decode().strip()
+              segundos = float(valor)
+              if not math.isfinite(segundos) or segundos <= 0:
+                  raise RuntimeError(f"Duração inválida para {p}: {valor!r}")
+              return segundos
 
 
           def narrar(texto, saida):
@@ -423,7 +427,9 @@ jobs:
                              "Mariana Trench underwater", "marine plankton microscope", "whales underwater"]
               }
               lista = termos.get(slug, ["nature documentary"])
-              return lista[min(i, len(lista) - 1)]
+              # Distribui as cenas por todos os temas visuais; não congela o último
+              # termo nas cenas finais de roteiros longos.
+              return lista[i % len(lista)]
           
           
           def criar_overlay(c):
@@ -512,7 +518,7 @@ jobs:
                        "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
                        "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
                        "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
-                  lista.append(f"file 'c{i+1}.mp4'")
+                  lista.append(f"file 'tmp/c{i+1}.mp4'")
 
               open("tmp/lista.txt", "w").write("\n".join(lista))
               run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
