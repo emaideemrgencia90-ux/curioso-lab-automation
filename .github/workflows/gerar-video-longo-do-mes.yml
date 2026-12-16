@@ -460,7 +460,7 @@ jobs:
               if not a.get("cenas"):
                   raise RuntimeError("Roteiro sem cenas; produção cancelada.")
               palavras = sum(len(c["fala"].split()) for c in a["cenas"])
-              if palavras < 1400 or palavras > 2600:
+              if palavras < 1800 or palavras > 2600:
                   raise RuntimeError(
                       f"Roteiro fora da faixa editorial: {palavras} palavras. "
                       "Para 15–20 min, amplie com conteúdo factual original; não repita nem use silêncio."
@@ -557,33 +557,36 @@ jobs:
               feitos = ja_publicados()
               fila = [a for a in ASSUNTOS if a["slug"] not in feitos]
               if os.environ.get("SO_ESTE"):
-                  fila = [a for a in ASSUNTOS if a["slug"] == os.environ["SO_ESTE"]]
-              if not fila:
-                  motivo = "Fila esgotada: nenhum vídeo novo disponível."
+                  fila = [a for a in fila if a["slug"] == os.environ["SO_ESTE"]]
+
+              elegiveis = []
+              bloqueados = []
+              for assunto in fila:
+                  palavras = sum(len(c["fala"].split()) for c in assunto.get("cenas", []))
+                  if 1800 <= palavras <= 2600:
+                      elegiveis.append(assunto)
+                  else:
+                      bloqueados.append(f"{assunto['slug']}: {palavras} palavras (necessário 1.800–2.600)")
+
+              if not elegiveis:
+                  motivo = "Nenhum roteiro elegível para 15–20 minutos."
+                  if bloqueados:
+                      motivo += " Roteiros bloqueados: " + "; ".join(bloqueados)
+                  elif not fila:
+                      motivo = "Fila esgotada: nenhum vídeo novo disponível."
                   print(motivo)
                   with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-                      out.write("produced=false\n")
+                      out.write("produced=false\\n")
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-                      out.write("## Vídeo longo não gerado\n\n" + motivo + "\n")
+                      out.write("## Vídeo longo não gerado\\n\\n" + motivo + "\\n")
               else:
-                  proximo = fila[0]
-                  palavras = sum(len(c["fala"].split()) for c in proximo["cenas"])
-                  if not 1400 <= palavras <= 2600:
-                      motivo = (
-                          f"Fila bloqueada em '{proximo['titulo']}': roteiro tem {palavras} palavras; "
-                          "a meta de 15–20 minutos exige roteiro ampliado e validado."
-                      )
-                      print("PENDÊNCIA EDITORIAL:", motivo)
-                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-                          out.write("produced=false\n")
-                      with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-                          out.write("## Vídeo longo não gerado\n\n" + motivo + "\n")
-                  else:
-                      montar(proximo)
-                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-                          out.write("produced=true\n")
-                      with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-                          out.write("## Vídeo longo gerado\n\nRoteiro aprovado na pré-validação; MP4 seguirá para validação técnica.\n")
+                  proximo = elegiveis[0]
+                  print("Roteiro selecionado:", proximo["slug"])
+                  montar(proximo)
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                      out.write("produced=true\\n")
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                      out.write("## Vídeo longo gerado\\n\\nRoteiro aprovado na pré-validação; MP4 seguirá para validação técnica.\\n")
           PY
       - name: Validar o vídeo gerado
         if: steps.render.outputs.produced == 'true'
