@@ -68,6 +68,9 @@ jobs:
               "ASSUNTOS = carregar_assuntos()",
               'lista.append(f"file \'tmp/c{i+1}.mp4\'")',
               "return lista[i % len(lista)]",
+              "default: false",
+              "uses: actions/upload-artifact@v4",
+              "github.event_name == 'schedule' || inputs.publicar == true",
           ):
               if required not in workflow_text:
                   raise SystemExit(f"ERRO: correção obrigatória ausente: {required}")
