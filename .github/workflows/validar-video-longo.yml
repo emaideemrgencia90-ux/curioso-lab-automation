@@ -5,6 +5,8 @@ on:
     paths:
       - ".github/workflows/gerar-video-longo-do-mes.yml"
       - ".github/workflows/validar-video-longo.yml"
+      - ".github/workflows/gerar-short-do-dia.yml"
+      - "roteiros.md"
       - "roteiros-longos.json"
   pull_request:
     paths:
@@ -90,4 +92,26 @@ jobs:
           script = textwrap.dedent(workflow_text[start:end])
           compile(script, str(workflow_path), "exec")
           print("OK YAML, JSON, integração dos roteiros e sintaxe Python do renderizador.")
+
+          short_path = root / ".github/workflows/gerar-short-do-dia.yml"
+          short_text = short_path.read_text(encoding="utf-8")
+          short_yaml = yaml.safe_load(short_text)
+          if not isinstance(short_yaml, dict) or "jobs" not in short_yaml:
+              raise SystemExit("ERRO: workflow de Shorts inválido.")
+          for required in (
+              "timeout-minutes: 60",
+              "cancel-in-progress: true",
+              "O clipe de fundo terminou antes do vídeo",
+              "codigo_ffmpeg != 0",
+              '("cc by" in low and "nc" not in low and "nd" not in low)',
+              "uses: actions/upload-artifact@v4",
+          ):
+              if required not in short_text:
+                  raise SystemExit(f"ERRO: proteção obrigatória dos Shorts ausente: {required}")
+
+          short_start = short_text.index("          import os, re, wave")
+          short_end = short_text.index("          PYEOF\\n          python3 gerar_shorts.py", short_start)
+          short_script = textwrap.dedent(short_text[short_start:short_end])
+          compile(short_script, str(short_path), "exec")
+          print("OK: YAML e sintaxe Python dos Shorts; clipes reais obrigatórios; timeout e concorrência protegidos.")
           PY
