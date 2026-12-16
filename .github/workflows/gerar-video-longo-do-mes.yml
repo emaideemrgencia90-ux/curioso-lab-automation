@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import math, os, subprocess, wave
+          import json, math, os, subprocess, wave
           import numpy as np
           from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
@@ -257,6 +257,47 @@ jobs:
           ]
 
 
+          # A fila editorial real vem do arquivo versionado, não de roteiros curtos
+          # duplicados dentro do workflow. Cada quatro parágrafos formam uma cena.
+          def carregar_assuntos():
+              with open("roteiros-longos.json", encoding="utf-8") as arquivo:
+                  roteiros = json.load(arquivo)
+              slugs = {"01": "oceano", "02": "campo-magnetico", "03": "el-nino"}
+              icones = {"oceano": {"k": "ondas"},
+                        "campo-magnetico": {"k": "terra"},
+                        "el-nino": {"k": "terra"}}
+              assuntos = []
+              for roteiro in roteiros:
+                  slug = roteiro.get("slug") or slugs.get(str(roteiro.get("id")))
+                  if not slug:
+                      raise RuntimeError(f"Roteiro sem slug: {roteiro.get('id')}")
+                  frases = roteiro.get("sentences", [])
+                  cenas = []
+                  for inicio in range(0, len(frases), 4):
+                      grupo = frases[inicio:inicio + 4]
+                      fala = " ".join(grupo).strip()
+                      if not fala:
+                          continue
+                      chamada = " ".join(grupo[0].split()[:8]).strip(".,!?;:")
+                      chamada = chamada[:64].upper()
+                      cenas.append(C(
+                          fala, icones.get(slug, {"k": "terra"}),
+                          [[chamada], 66, "branco"],
+                          [[roteiro.get("series", "CIÊNCIA E TERRA").upper()], 54, "ouro"]
+                      ))
+                  cenas.extend([PERG(icones.get(slug, {"k": "terra"})), FIM])
+                  assuntos.append({
+                      "slug": slug,
+                      "titulo": roteiro["title"],
+                      "descricao": roteiro.get("descricao", roteiro.get("description", "Roteiro de ciência e natureza.")),
+                      "tags": ["ciência", "Terra", "curiosidades"],
+                      "cenas": cenas
+                  })
+              return assuntos
+
+          ASSUNTOS = carregar_assuntos()
+
+
           def run(cmd, **kw):
               subprocess.run(cmd, check=True, **kw)
 
@@ -424,7 +465,14 @@ jobs:
                                    "human heart medical", "blood circulation animation", "DNA molecule",
                                    "human skin microscope"],
                   "oceano": ["ocean aerial waves", "underwater ocean", "ocean floor deep sea",
-                             "Mariana Trench underwater", "marine plankton microscope", "whales underwater"]
+                             "Mariana Trench underwater", "marine plankton microscope", "whales underwater",
+                             "hydrothermal vents ocean floor", "deep sea submersible exploration"],
+                  "campo-magnetico": ["Earth magnetic field visualization", "aurora borealis from space",
+                                      "Earth magnetosphere solar wind", "Earth core science animation",
+                                      "magnetic minerals rock samples", "solar storm aurora"],
+                  "el-nino": ["Pacific Ocean satellite sea surface temperature", "equatorial Pacific trade winds",
+                              "ocean upwelling South America", "El Nino weather satellite",
+                              "Pacific Ocean research buoy", "rain clouds South America"]
               }
               lista = termos.get(slug, ["nature documentary"])
               # Distribui as cenas por todos os temas visuais; não congela o último
