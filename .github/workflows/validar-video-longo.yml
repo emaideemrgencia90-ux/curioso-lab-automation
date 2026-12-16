@@ -110,7 +110,7 @@ jobs:
                   raise SystemExit(f"ERRO: proteção obrigatória dos Shorts ausente: {required}")
 
           short_start = short_text.index("          import os, re, wave")
-          short_end = short_text.index("          PYEOF\\n          python3 gerar_shorts.py", short_start)
+          short_end = short_text.index("          PYEOF\n          python3 gerar_shorts.py", short_start)
           short_script = textwrap.dedent(short_text[short_start:short_end])
           compile(short_script, str(short_path), "exec")
           print("OK: YAML e sintaxe Python dos Shorts; clipes reais obrigatórios; timeout e concorrência protegidos.")
