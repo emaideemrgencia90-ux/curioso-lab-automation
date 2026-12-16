@@ -558,7 +558,7 @@ jobs:
                   with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
                       out.write("produced=false\n")
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-                      out.write("## Vídeo longo não gerado\\n\\n" + motivo + "\\n")
+                      out.write("## Vídeo longo não gerado\n\n" + motivo + "\n")
               else:
                   proximo = fila[0]
                   palavras = sum(len(c["fala"].split()) for c in proximo["cenas"])
@@ -571,13 +571,13 @@ jobs:
                       with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
                           out.write("produced=false\n")
                       with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-                          out.write("## Vídeo longo não gerado\\n\\n" + motivo + "\\n")
+                          out.write("## Vídeo longo não gerado\n\n" + motivo + "\n")
                   else:
                       montar(proximo)
                       with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
                           out.write("produced=true\n")
                       with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-                          out.write("## Vídeo longo gerado\\n\\nRoteiro aprovado na pré-validação; MP4 seguirá para validação técnica.\\n")
+                          out.write("## Vídeo longo gerado\n\nRoteiro aprovado na pré-validação; MP4 seguirá para validação técnica.\n")
           PY
       - name: Validar o vídeo gerado
         if: steps.render.outputs.produced == 'true'
