@@ -7,7 +7,7 @@ on:
 jobs:
   longo:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     permissions:
       contents: write
     steps:
@@ -274,18 +274,33 @@ jobs:
 
 
           def musica(total, saida):
-              sr = 44100; t = np.arange(int(sr * total)) / sr
+              # Gera a trilha em blocos de 10 s para não alocar 15–20 min de áudio na RAM.
+              sr = 44100
               acordes = [(110, 164.8, 220), (98, 146.8, 196), (87.3, 130.8, 174.6), (98, 146.8, 196)]
-              n = 8; sig = np.zeros_like(t)
-              for i in range(n):
-                  ch = acordes[i % 4]; a, b = i * total / n, (i + 1) * total / n
-                  seg = (t >= a) & (t < b); env = np.clip(np.minimum((t - a) / 2, (b - t) / 2), 0, 1)
-                  for f in ch:
-                      sig += seg * env * np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.2 * t)) * 0.12
-              sig *= np.clip(np.minimum(t / 2, (total - t) / 2), 0, 1)
+              duracao_bloco = 10
               with wave.open(saida, "w") as w:
                   w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
-                  w.writeframes((sig / np.abs(sig).max() * 0.5 * 32767).astype("int16").tobytes())
+                  inicio = 0.0
+                  while inicio < total:
+                      fim = min(inicio + duracao_bloco, total)
+                      t = np.arange(int((fim - inicio) * sr), dtype=np.float32) / sr + inicio
+                      sig = np.zeros_like(t)
+                      for i in range(8):
+                          a, b = i * total / 8, (i + 1) * total / 8
+                          seg = (t >= a) & (t < b)
+                          if not np.any(seg):
+                              continue
+                          ch = acordes[i % 4]
+                          env = np.clip(np.minimum((t - a) / 2, (b - t) / 2), 0, 1)
+                          for freq in ch:
+                              sig += seg * env * np.sin(2 * np.pi * freq * t + 0.3 * np.sin(2 * np.pi * 0.2 * t)) * 0.12
+                      fade = np.clip(np.minimum(t / 2, (total - t) / 2), 0, 1)
+                      sig *= fade
+                      pico = float(np.max(np.abs(sig))) if sig.size else 0.0
+                      if pico > 0:
+                          sig = sig / pico * 0.5
+                      w.writeframes((sig * 32767).astype("int16").tobytes())
+                      inicio = fim
 
 
           def buscar_clipe(consulta):
@@ -434,13 +449,23 @@ jobs:
               cache = {}
               for i, c in enumerate(a["cenas"]):
                   consulta = consulta_cena(a["slug"], i)
-                  if consulta not in cache:
-                      cache[consulta] = buscar_clipe(consulta)
-                  clipe, credito = cache[consulta]
-                  if credito not in creditos:
-                      creditos.append(credito)
                   wav, png, mp4 = f"tmp/n{i+1}.wav", f"tmp/o{i+1}.png", f"tmp/c{i+1}.mp4"
                   narrar(c["fala"], wav)
+                  modo_visual = "clipe"
+                  try:
+                      if consulta not in cache:
+                          cache[consulta] = buscar_clipe(consulta)
+                      clipe, credito = cache[consulta]
+                  except Exception as erro:
+                      # Não interrompe o vídeo inteiro por uma única busca sem resultado.
+                      # Usa ilustração gráfica identificada como ilustração, nunca como filmagem real.
+                      modo_visual = "ilustracao"
+                      clipe = f"tmp/ilustracao{i+1}.png"
+                      cena(c).save(clipe)
+                      credito = f"Ilustração gráfica gerada pelo projeto para a cena: {consulta}."
+                      print(f"AVISO: sem clipe licenciado para '{consulta}'. Usando ilustração animada. Motivo: {str(erro)[:180]}")
+                  if credito not in creditos:
+                      creditos.append(credito)
                   dur = round(duracao(wav) + 1.0, 2)
                   frames = int(dur * 30)
                   if i == 0 or i % 3 == 0:
@@ -455,11 +480,24 @@ jobs:
                       f"[2:v]format=rgba,fade=t=in:st=0:d=0.28:alpha=1[ov];"
                       f"[bg][ov]overlay=0:0:format=auto,format=yuv420p[v]"
                   )
-                  run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", clipe,
-                       "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro,
-                       "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
-                       "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-                       "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
+                  if modo_visual == "clipe":
+                      run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", clipe,
+                           "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro,
+                           "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
+                           "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                           "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
+                  else:
+                      filtro_ilustracao = (
+                          f"[0:v]zoompan=z='min(zoom+0.0005,1.08)':d=1:s=1920x1080:fps=30,"
+                          f"trim=duration={dur},setpts=PTS-STARTPTS[bg];"
+                          f"[2:v]format=rgba,fade=t=in:st=0:d=0.28:alpha=1[ov];"
+                          f"[bg][ov]overlay=0:0:format=auto,format=yuv420p[v]"
+                      )
+                      run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", clipe,
+                           "-i", wav, "-loop", "1", "-i", png, "-filter_complex", filtro_ilustracao,
+                           "-map", "[v]", "-map", "1:a", "-af", f"adelay=350|350,apad,atrim=duration={dur}",
+                           "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                           "-r", "30", "-c:a", "aac", "-ar", "44100", "-ac", "1", "-t", str(dur), mp4])
                   lista.append(f"file 'c{i+1}.mp4'")
               # A duração é medida pela narração real, não por imagens ou pausas artificiais.
               if tempo_acumulado < 900:
