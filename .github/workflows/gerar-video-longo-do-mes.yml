@@ -1,6 +1,12 @@
 name: Gerar Vídeo Longo do mês
 on:
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar o vídeo no release público após a validação"
+        required: true
+        default: false
+        type: boolean
   schedule:
     - cron: '0 15 * * 5' # 12:00 sexta-feira, America/Sao_Paulo (UTC-3)
     - cron: '0 13 * * 0' # 10:00 domingo, America/Sao_Paulo (UTC-3)
@@ -677,8 +683,20 @@ jobs:
               raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; máximo de 20 min. Revise o roteiro.")
           print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio e duração compatíveis.")
           PY
+      - name: Guardar vídeo para revisão (execução manual)
+        if: steps.render.outputs.produced == 'true' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-longo-revisao-${{ github.run_number }}
+          path: |
+            video.mp4
+            thumbnail.jpg
+            titulo.txt
+            descricao.txt
+          if-no-files-found: error
+          retention-days: 7
       - name: Publicar o vídeo num link público
-        if: steps.render.outputs.produced == 'true'
+        if: steps.render.outputs.produced == 'true' && (github.event_name == 'schedule' || inputs.publicar == true)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
