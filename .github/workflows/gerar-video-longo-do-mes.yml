@@ -384,11 +384,15 @@ jobs:
                       "tropical Pacific sea surface video", "El Nino climate video",
                       "equatorial Pacific ocean video", "trade winds ocean video"
                   ]
-              elif any(p in termos for p in ("rain", "cloud", "weather", "storm", "precipitation", "atmosphere")):
+              elif any(p in termos for p in ("rain", "cloud", "weather", "storm", "precipitation", "atmosphere", "south america")):
                   alternativas += [
                       "weather satellite clouds video", "rain clouds timelapse video",
                       "storm clouds aerial video", "NOAA weather satellite animation",
-                      "South America weather satellite clouds", "cloud formation video"
+                      "South America weather satellite clouds", "cloud formation video",
+                      "NASA global precipitation measurement satellite video",
+                      "tropical rainfall satellite animation", "Amazon basin cloud satellite video",
+                      "water cycle rain cloud documentary", "GPM rainfall satellite animation",
+                      "Pacific tropical clouds weather video"
                   ]
               elif any(p in termos for p in ("ocean", "underwater", "marine", "whale", "trench", "plankton", "hydrothermal")):
                   alternativas += [
@@ -419,9 +423,11 @@ jobs:
                       if any(p in n for p in ("neutron", "binary", "merger", "mars", "jupiter", "saturn")):
                           return False
                       return any(p in n for p in ("earth", "aurora", "magnet", "geomagnetic", "solar wind"))
-                  if any(p in q for p in ("rain", "cloud", "weather", "storm", "precipitation", "atmosphere")):
-                      return any(p in n for p in ("rain", "cloud", "weather", "storm", "precipitation",
-                                                   "atmosphere", "satellite", "hurricane", "monsoon"))
+                  if any(p in q for p in ("rain", "cloud", "weather", "storm", "precipitation", "atmosphere", "south america")):
+                      return any(p in n for p in ("rain", "rainfall", "cloud", "weather", "storm", "precipitation",
+                                                   "atmosphere", "satellite", "hurricane", "monsoon", "climate",
+                                                   "tropical", "water cycle", "amazon", "south america", "gpm",
+                                                   "el niño", "el nino", "pacific", "sea surface"))
                   if any(p in q for p in ("ocean", "underwater", "marine", "whale", "trench", "plankton", "hydrothermal")):
                       return any(p in n for p in ("ocean", "sea", "underwater", "marine", "whale", "trench",
                                                    "plankton", "hydrothermal", "deep sea", "submersible", "fish"))
