@@ -1,5 +1,10 @@
 name: Gerar Shorts com voz (roteiros)
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gerar-short-do-dia.yml"
+      - "roteiros.md"
   schedule:
     - cron: '0 15 * * *' # 12:00 America/Sao_Paulo (UTC-3)
     - cron: '0 22 * * *' # 19:00 America/Sao_Paulo (UTC-3)
