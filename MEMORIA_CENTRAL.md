@@ -144,3 +144,13 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 - Limite do job aumentado de 90 para 180 minutos.
 - **Ainda não validado por execução completa.** A fila embutida no workflow contém roteiros muito curtos (aprox. 167–258 palavras por assunto), incompatíveis com a meta atual de 15–20 minutos (aprox. 1.900–2.500 palavras). Esse bloqueio editorial precisa ser corrigido antes de uma geração completa passar pela validação de duração.
 - Não declarar produção longa concluída até expandir os roteiros, executar o workflow e inspecionar o MP4 final.
+
+## 13. Proteção editorial do renderizador longo — 16/12/2026
+- Commit: d81229257c22c87c8e4d9a7b02dadc5e315e4734.
+- Arquivo: `.github/workflows/gerar-video-longo-do-mes.yml`.
+- Removido o fallback que transformava cenas sem clipe em ilustrações. A regra atual exige filmagens reais licenciadas; se uma cena não tiver mídia adequada, a execução falha e não cria o release público.
+- Adicionadas buscas alternativas para oceanos/vida marinha e corpo humano/biologia, além das alternativas já existentes.
+- Incluída pré-validação do roteiro antes de baixar clipes ou sintetizar a narração: exige 1.900–2.500 palavras para a meta de 15–20 minutos. Não permite preencher duração com silêncio ou repetição.
+- Diagnóstico confirmado: `roteiros-longos.json` contém atualmente 554 palavras (oceano profundo), 606 (campo magnético) e 611 (El Niño). Além disso, o workflow ainda contém uma fila antiga com roteiros muito menores e não consome esse JSON. Portanto, a nova validação vai bloquear a produção até que a fila seja ligada a roteiros completos e adequados.
+- **Estado: proteção contra publicação inadequada corrigida; produção de vídeos longos ainda não concluída.** Não foi disparada uma execução, pois o fluxo cria um release público. Nenhum MP4 completo foi validado.
+- Próxima tarefa: substituir a fila antiga por roteiros originais completos de 1.900–2.500 palavras, integrar esses roteiros ao renderizador com cenas e consultas de filmagens alinhadas, validar sintaxe e então fazer um teste controlado sem publicação pública.
