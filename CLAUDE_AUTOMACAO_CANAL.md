@@ -283,3 +283,6 @@ Este manual descreve o estado conhecido do repositório em 14/12/2026. Sempre ve
 - Vídeo longo agendado diariamente às 03:00 (Brasília), cron UTC 06:00; validação de duração ajustada para 15–16 minutos.
 - Concorrência dos workflows alterada para não cancelar execuções já iniciadas.
 - Commits: `fbb6ecd` (Shorts) e `c3151b1` (vídeo longo). Agendamento salvo; execução diária e publicação ponta a ponta ainda não validadas.
+
+
+- Em 17/12/2026, horário diário do vídeo longo ajustado de 03:00 para **19:30 (America/Sao_Paulo)**, cron UTC `30 22 * * *`, a pedido do usuário.
