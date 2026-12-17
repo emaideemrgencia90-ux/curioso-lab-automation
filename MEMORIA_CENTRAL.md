@@ -40,8 +40,8 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 
 ## 4. Frequência e distribuição
 ### Plano mais recente
-- Shorts: **2 por dia**, às **12:00 e 19:00**, horário de Brasília. Workflow atualizado para esses horários em 14/12/2026.
-- Vídeos longos: dois horários semanais — **sexta-feira às 12:00** e **domingo às 10:00**, horário de Brasília. Workflow atualizado em 14/12/2026; a geração/publicação automática ainda precisa ser validada.
+- Shorts: **5 por dia**, às **09:00, 12:00, 15:00, 18:00 e 21:00**, horário de Brasília. Workflow atualizado em 17/12/2026; execução ainda não validada.
+- Vídeos longos: **1 por dia**, com duração-alvo de aproximadamente **15 minutos**, agendado às **03:00**, horário de Brasília. Workflow atualizado em 17/12/2026; a geração/publicação automática ainda precisa ser validada.
 - Os horários foram escolhidos como ponto de partida com base em estudos agregados de 2026; não são dados específicos da audiência do Aleatory. Confirmar no relatório "Quando seus espectadores estão no YouTube" do YouTube Studio quando houver dados suficientes.
 - Interesse em publicar também no TikTok, reaproveitando o fluxo se a integração estiver disponível e autorizada.
 - Não afirmar que TikTok está conectado ou publicando sem verificação.
@@ -201,3 +201,11 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
   - Thumbnail agora é extraída de um frame real do MP4 final, não apenas do overlay transparente.
 - O validador CI atualizado (run `49752574158`) concluiu com sucesso após essas mudanças.
 - Segundo teste de renderização sem publicação: run `49752552987`. No momento deste registro, a renderização ainda está em andamento; aguardar resultado e inspecionar logs/artefato.
+
+
+## 18. Nova frequência diária — 17/12/2026
+- Decisão do usuário: 5 Shorts por dia e 1 vídeo longo de aproximadamente 15 minutos por dia.
+- Shorts: 09:00, 12:00, 15:00, 18:00 e 21:00 (Brasília). Commit `fbb6ecd77a405e7d47d2c0eee633ad445ad62fe2`.
+- Vídeo longo: diariamente às 03:00 (Brasília), com validação de duração entre 15 e 16 minutos. Commit `c3151b1282ed27e3b1fc3d5cc28dc0a01a387436`.
+- Os workflows não cancelam mais execuções em andamento quando outra execução da mesma fila é iniciada.
+- Estado: alterações de cron e limites registradas no GitHub; execução diária, capacidade do runner e publicação nas plataformas ainda não foram comprovadas. A fila de roteiros longos deve continuar fornecendo material elegível e licenciado.
