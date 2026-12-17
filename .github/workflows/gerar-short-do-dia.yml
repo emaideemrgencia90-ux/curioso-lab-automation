@@ -6,8 +6,11 @@ on:
       - ".github/workflows/gerar-short-do-dia.yml"
       - "roteiros.md"
   schedule:
+    - cron: '0 12 * * *' # 09:00 America/Sao_Paulo (UTC-3)
     - cron: '0 15 * * *' # 12:00 America/Sao_Paulo (UTC-3)
-    - cron: '0 22 * * *' # 19:00 America/Sao_Paulo (UTC-3)
+    - cron: '0 18 * * *' # 15:00 America/Sao_Paulo (UTC-3)
+    - cron: '0 21 * * *' # 18:00 America/Sao_Paulo (UTC-3)
+    - cron: '0 0 * * *'  # 21:00 America/Sao_Paulo (UTC-3)
   workflow_dispatch:
     inputs:
       inicio:
@@ -23,7 +26,7 @@ permissions:
   contents: write
 concurrency:
   group: shorts-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   shorts:
     runs-on: ubuntu-latest
