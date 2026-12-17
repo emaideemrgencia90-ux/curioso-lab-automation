@@ -52,7 +52,7 @@ Para cada conteúdo:
 - Descrição concisa, hashtags relevantes e créditos obrigatórios.
 
 ### Estrutura narrativa dos vídeos longos
-- Meta editorial atual: aproximadamente 8–12 minutos; o workflow bloqueia vídeos abaixo de 8 ou acima de 12 minutos.
+- Meta editorial atual: aproximadamente 15 minutos; o workflow aceita duração real entre 15 e 16 minutos.
 - Estrutura sugerida: abertura forte → promessa do vídeo → blocos com progressão → exemplos/demonstrações → síntese/payoff → CTA breve.
 - Cada bloco deve acrescentar informação; evitar repetir a mesma ideia para preencher duração.
 - Planejar capítulos/timestamps com base na duração final real.
@@ -108,10 +108,12 @@ Todos os horários abaixo são horários locais de Brasília, UTC-3 conforme a c
 
 | Conteúdo | Frequência | Horário local | Cron UTC atual |
 |---|---:|---:|---|
-| Short 1 | Diário | 12:00 | 15:00 |
-| Short 2 | Diário | 19:00 | 22:00 |
-| Vídeo longo 1 | Sexta-feira | 12:00 | 15:00 |
-| Vídeo longo 2 | Domingo | 10:00 | 13:00 |
+| Short 1 | Diário | 09:00 | 12:00 |
+| Short 2 | Diário | 12:00 | 15:00 |
+| Short 3 | Diário | 15:00 | 18:00 |
+| Short 4 | Diário | 18:00 | 21:00 |
+| Short 5 | Diário | 21:00 | 00:00 |
+| Vídeo longo | Diário | 03:00 | 06:00 |
 
 Arquivos:
 - Shorts: `.github/workflows/gerar-short-do-dia.yml`
@@ -273,3 +275,11 @@ Não trate essas pendências como resolvidas sem logs, artefatos e confirmação
 
 ---
 Este manual descreve o estado conhecido do repositório em 14/12/2026. Sempre verificar o código atual antes de agir: código e configurações reais prevalecem sobre documentação desatualizada.
+
+
+## Atualização de frequência — 17/12/2026
+- Meta confirmada pelo usuário: 5 Shorts por dia e 1 vídeo longo diário de aproximadamente 15 minutos.
+- Shorts agendados às 09:00, 12:00, 15:00, 18:00 e 21:00 (Brasília); crons UTC: 12:00, 15:00, 18:00, 21:00 e 00:00.
+- Vídeo longo agendado diariamente às 03:00 (Brasília), cron UTC 06:00; validação de duração ajustada para 15–16 minutos.
+- Concorrência dos workflows alterada para não cancelar execuções já iniciadas.
+- Commits: `fbb6ecd` (Shorts) e `c3151b1` (vídeo longo). Agendamento salvo; execução diária e publicação ponta a ponta ainda não validadas.
