@@ -700,6 +700,14 @@ jobs:
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
                       out.write("## Vídeo longo gerado\n\nRoteiro aprovado na pré-validação; MP4 seguirá para validação técnica.\n")
           PY
+      - name: Criar thumbnail original por análise do vídeo
+        if: steps.render.outputs.produced == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
+        run: |
+          set -euo pipefail
+          python3 gerar_thumbnail.py --video video.mp4 --title "$(cat titulo.txt)" --context "$(cat descricao.txt)" --output thumbnail.jpg
       - name: Validar o vídeo gerado
         if: steps.render.outputs.produced == 'true'
         run: |
