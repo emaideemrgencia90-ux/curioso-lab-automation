@@ -703,8 +703,8 @@ jobs:
       - name: Criar thumbnail original por análise do vídeo
         if: steps.render.outputs.produced == 'true'
         env:
-          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
-          GEMINI_IMAGE_MODEL: \${{ vars.GEMINI_IMAGE_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
         run: |
           set -euo pipefail
           if [ -n "$GEMINI_API_KEY" ]; then
