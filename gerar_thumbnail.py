@@ -22,8 +22,6 @@ def frames(video, workdir):
     paths = []
     for i, position in enumerate(("15%", "50%", "85%"), 1):
         path = Path(workdir) / f"thumb-frame-{i}.jpg"
-        run(["ffmpeg", "-y", "-v", "error", "-sseof", "-0", "-i", video,
-             "-vf", f"select=eq(n\\,0),scale=768:-1", "-frames:v", "1", str(path)]) if False else None
         # Seek relativo à duração para obter amostras distribuídas.
         duration = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                               "-of", "default=noprint_wrappers=1:nokey=1", video]).decode().strip())
