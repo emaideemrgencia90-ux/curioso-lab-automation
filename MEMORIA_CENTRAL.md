@@ -211,3 +211,13 @@ Evitar sensacionalismo, informações não verificadas, foco exclusivo no Univer
 - Estado: alterações de cron e limites registradas no GitHub; execução diária, capacidade do runner e publicação nas plataformas ainda não foram comprovadas. A fila de roteiros longos deve continuar fornecendo material elegível e licenciado.
 
 - Em 17/12/2026, horário do vídeo longo alterado para 19:30 (Brasília), cron UTC `30 22 * * *`.
+
+## 19. Thumbnails automáticas por análise multimodal — 18/12/2026
+- Criado `gerar_thumbnail.py`: extrai três frames distribuídos do vídeo e envia frames + título/contexto ao modelo `gemini-3.1-flash-image), que deve gerar uma imagem original relacionada ao assunto; o script aplica título curto e identidade escura com destaque verde-limão.
+- Shorts: workflow `.github/workflows/gerar-short-do-dia.yml` gera uma thumbnail por MP4 e anexa `thumbnail.jpg` à Release junto com `video.mp4`.
+- Longos: workflow `.github/workflows/gerar-video-longo-do-mes.yml` substitui a thumbnail de frame pela imagem gerada e anexa `thumbnail.jpg` à Release.
+- Criado `THUMBNAILS_AUTOMATICAS.md` com instruções de configuração.
+- Secret necessário: `GEMINI_API_KEY` em Settings → Secrets and variables → Actions. Variável opcional: `GEMINI_IMAGE_MODEL`.
+- Sem o secret, os workflows mantêm a produção e usam a thumbnail de contingência extraída do vídeo; nesse caso, não há geração original por IA.
+- Commits desta implementação: `e5b89f4` (gerador), `3e3928c` (integração inicial Shorts), `1dd9951` (integração inicial longos), `094c450` (fallback Shorts), `76ac9c2` (fallback longos), `df307e9` (limpeza do script), `e368c7b` (documentação), `4eef4cc` e `2fd5517` (correção das expressões de secrets).
+- **Estado:** código integrado ao GitHub, mas ainda não testado por execução real com chave configurada. A Release receber a imagem não comprova que o Zapier/YouTube aplicou a thumbnail; essa etapa externa ainda precisa ser confirmada. Não declarar a automação ponta a ponta concluída.
