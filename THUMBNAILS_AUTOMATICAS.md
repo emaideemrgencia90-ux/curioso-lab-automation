@@ -18,7 +18,7 @@
 A geração de imagens por API pode consumir cota e, dependendo da conta/projeto e do nível de uso, gerar cobrança. Antes de habilitar, confira cota e preços oficiais com um responsável. O repositório não presume que a API seja gratuita.
 
 ## Publicação
-A Release passa a conter o MP4 e o arquivo de thumbnail. Isso não prova que o Zapier/YouTube aplicou a imagem como capa. A integração de postagem precisa ler o asset `thumbnail.jpg` (longos) ou `<slug>-thumbnail.jpg` (Shorts) e chamar a operação de definição de thumbnail do YouTube após o upload. Até essa integração ser confirmada, o estado é: **imagem gerada/anexada**, não **thumbnail aplicada no YouTube**.
+A Release passa a conter o MP4 e o arquivo de thumbnail. Isso não prova que o Zapier/YouTube aplicou a imagem como capa. A integração de postagem precisa ler o asset `thumbnail.jpg` (longos) também `thumbnail.jpg` (Shorts) e chamar a operação de definição de thumbnail do YouTube após o upload. Até essa integração ser confirmada, o estado é: **imagem gerada/anexada**, não **thumbnail aplicada no YouTube**.
 
 ## Teste pendente
 A geração precisa de uma execução real com `GEMINI_API_KEY` configurada para confirmar acesso ao modelo, resposta de imagem, recorte e qualidade final. Não declarar o fluxo ponta a ponta concluído antes de conferir uma Release e o YouTube.
