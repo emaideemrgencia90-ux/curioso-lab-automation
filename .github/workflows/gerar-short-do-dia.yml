@@ -421,11 +421,20 @@ jobs:
           python3 gerar_shorts.py
       - name: Criar thumbnails originais por análise do vídeo
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_IMAGE_MODEL: \${{ vars.GEMINI_IMAGE_MODEL }}
         run: |
           set -euo pipefail
-          while IFS=      - name: Publicar no GitHub (o Zapier posta no YouTube)
+          while IFS=$'\t' read -r nome titulo descricao; do
+            [ -n "$nome" ] || continue
+            if [ -n "$GEMINI_API_KEY" ]; then
+              python3 gerar_thumbnail.py --video "saida/$nome.mp4" --title "$titulo" --context "$(cat roteiros.md)" --output "saida/$nome-thumbnail.jpg"
+            else
+              echo "::warning::GEMINI_API_KEY ausente; usando thumbnail de contingência (frame do vídeo)."
+              ffmpeg -y -v error -sseof -1 -i "saida/$nome.mp4" -frames:v 1 -vf scale=720:1280 "saida/$nome-thumbnail.jpg"
+            fi
+          done < saida/lista.tsv
+      - name: Publicar no GitHub (o Zapier posta no YouTube)
         if: ${{ github.event_name == 'schedule' || inputs.publicar == 'sim' }}
         env:
           GH_TOKEN: ${{ github.token }}
