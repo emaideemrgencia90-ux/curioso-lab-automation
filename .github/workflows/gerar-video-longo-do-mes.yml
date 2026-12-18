@@ -703,11 +703,15 @@ jobs:
       - name: Criar thumbnail original por análise do vídeo
         if: steps.render.outputs.produced == 'true'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_IMAGE_MODEL: \${{ vars.GEMINI_IMAGE_MODEL }}
         run: |
           set -euo pipefail
-          python3 gerar_thumbnail.py --video video.mp4 --title "$(cat titulo.txt)" --context "$(cat descricao.txt)" --output thumbnail.jpg
+          if [ -n "$GEMINI_API_KEY" ]; then
+            python3 gerar_thumbnail.py --video video.mp4 --title "$(cat titulo.txt)" --context "$(cat descricao.txt)" --output thumbnail.jpg
+          else
+            echo "::warning::GEMINI_API_KEY ausente; mantendo thumbnail de contingência extraída do vídeo."
+          fi
       - name: Validar o vídeo gerado
         if: steps.render.outputs.produced == 'true'
         run: |
