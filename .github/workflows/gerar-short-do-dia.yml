@@ -318,7 +318,7 @@ jobs:
                       for vf in videos_fundo:
                           lf.write("file '" + os.path.abspath(vf) + "'\n")
                   bgcmd = ["ffmpeg","-v","error","-stream_loop","-1","-f","concat","-safe","0","-i",lista_clipes,
-                           "-vf",f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},eq=brightness=-0.12:saturation=1.08:contrast=1.08,vignette=PI/5,zoompan=z='min(zoom+0.00035,1.04)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=720x1280:fps=30",
+                           "-vf",f"crop=iw:ih-100:0:0,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},eq=brightness=-0.12:saturation=1.08:contrast=1.08,vignette=PI/5,zoompan=z='min(zoom+0.00035,1.04)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=720x1280:fps=30",
                            "-an","-t",f"{TOTAL:.2f}","-f","rawvideo","-pix_fmt","rgb24","pipe:1"]
                   bgp = subprocess.Popen(bgcmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
               cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
