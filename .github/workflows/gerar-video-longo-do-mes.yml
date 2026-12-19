@@ -759,8 +759,17 @@ jobs:
         if: steps.render.outputs.produced == 'true' && (github.event_name == 'schedule' || inputs.publicar == true)
         env:
           GH_TOKEN: ${{ github.token }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           if [ ! -f video.mp4 ]; then echo "Nada para publicar (fila vazia)."; exit 0; fi
           SLUG=$(cat slug.txt)
           gh release create "$SLUG" video.mp4 thumbnail.jpg --repo "${{ github.repository }}" --title "$(cat titulo.txt)" --notes-file descricao.txt
           echo "Vídeo e thumbnail anexados ao release $SLUG."
+          if [ -n "${YOUTUBE_CLIENT_ID:-}" ] && [ -n "${YOUTUBE_CLIENT_SECRET:-}" ] && [ -n "${YOUTUBE_REFRESH_TOKEN:-}" ]; then
+            python3 -m pip install --disable-pip-version-check google-api-python-client google-auth-httplib2 google-auth-oauthlib
+            python3 .github/scripts/publicar_youtube.py --video video.mp4 --thumbnail thumbnail.jpg --title "$(cat titulo.txt)" --description "$(cat descricao.txt)"
+          else
+            echo "::warning::Credenciais do YouTube não configuradas; vídeo ficou disponível no release, aguardando integração."
+          fi
