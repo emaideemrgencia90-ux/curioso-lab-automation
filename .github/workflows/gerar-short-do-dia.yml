@@ -461,24 +461,3 @@ jobs:
           name: shorts-prontos
           path: saida
           if-no-files-found: ignore
-\\t' read -r nome titulo descricao; do
-            [ -n "$nome" ] || continue
-            python3 gerar_thumbnail.py --video "saida/$nome.mp4" --title "$titulo" --context "$(cat roteiros.md)" --output "saida/$nome-thumbnail.jpg"
-          done < saida/lista.tsv
-      - name: Publicar no GitHub (o Zapier posta no YouTube)
-        if: ${{ github.event_name == 'schedule' || inputs.publicar == 'sim' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ -f saida/lista.tsv ] || exit 0
-          while IFS=$'\t' read -r nome titulo desc; do
-            mkdir -p "pub/$nome"
-            cp "saida/$nome.mp4" "pub/$nome/video.mp4"
-            gh release create "$nome" "pub/$nome/video.mp4" --title "$titulo" --notes "$(printf '%b' "$desc")"
-          done < saida/lista.tsv
-      - name: Guardar os Shorts
-        uses: actions/upload-artifact@v4
-        with:
-          name: shorts-prontos
-          path: saida
-          if-no-files-found: ignore
