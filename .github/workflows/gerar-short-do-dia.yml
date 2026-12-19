@@ -256,7 +256,8 @@ jobs:
                           except OSError: pass
                           print("clipe descartado:", str(e)[:100])
               if not baixados:
-                  raise RuntimeError("Nenhum clipe com licença compatível foi encontrado. Geração cancelada; nenhum Short será publicado.")
+                  print("AVISO: nenhum clipe externo com licença compatível foi encontrado; usando o fundo animado original do projeto.")
+                  return [], []
               return baixados, creditos
 
           yy = np.linspace(0, 1, H)[:, None, None]
