@@ -276,9 +276,7 @@ jobs:
               nome = f"short-{num:02d}-{slug(titulo)}"
               wdir = f"tmp_{num:02d}"; os.makedirs(wdir, exist_ok=True)
               videos_fundo, creditos_fundo = baixar_fundos(titulo, wdir)
-              if not videos_fundo:
-                  raise RuntimeError("Sem vídeo de fundo licenciado; geração cancelada.")
-              video_fundo = videos_fundo[0]
+              video_fundo = videos_fundo[0] if videos_fundo else None
               durs = []
               for i, s in enumerate(SENTENCES):
                   out = f"{wdir}/s{i}.wav"
