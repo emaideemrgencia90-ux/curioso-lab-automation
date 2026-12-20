@@ -603,7 +603,7 @@ jobs:
                       f"Narração com {tempo_acumulado/60:.1f} min; mínimo de 15 min. "
                       "Amplie o roteiro com informações verificáveis."
                   )
-              if tempo_acumulado > 1200:
+              if tempo_acumulado > 960:
                   raise RuntimeError(
                       f"Narração com {tempo_acumulado/60:.1f} min; máximo de 16 min. Revise o roteiro."
                   )
