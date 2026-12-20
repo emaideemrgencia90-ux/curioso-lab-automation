@@ -1,5 +1,9 @@
 name: Mundo do SE - prévia 3D
 on:
+  push:
+    paths:
+      - 'mundo-do-se/**'
+      - '.github/workflows/mundo-do-se-3d-preview.yml'
   workflow_dispatch:
     inputs:
       seconds:
