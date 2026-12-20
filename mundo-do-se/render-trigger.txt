@@ -1,0 +1,1 @@
+Render pipeline trigger: use default 12 seconds for push events; manual dispatch may select 4–30 seconds.
