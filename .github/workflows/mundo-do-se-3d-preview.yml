@@ -24,10 +24,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg
+      - name: Definir duração da prévia
+        id: preview
+        run: echo "seconds=${{ github.event.inputs.seconds || '12' }}" >> "$GITHUB_OUTPUT"
       - name: Renderizar prévia 3D
         run: |
           mkdir -p output
-          blender -b -t 2 -P mundo-do-se/blender/scene.py -- --output "$GITHUB_WORKSPACE/output/mundo-do-se-preview.mp4" --seconds "${{ inputs.seconds }}"
+          blender -b -t 2 -P mundo-do-se/blender/scene.py -- --output "$GITHUB_WORKSPACE/output/mundo-do-se-preview.mp4" --seconds "${{ steps.preview.outputs.seconds }}"
           test -s output/mundo-do-se-preview.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/mundo-do-se-preview.mp4
       - name: Disponibilizar MP4
