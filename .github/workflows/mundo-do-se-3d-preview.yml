@@ -30,13 +30,17 @@ jobs:
       - name: Renderizar prévia 3D
         run: |
           mkdir -p output
-          blender -b -t 2 -P mundo-do-se/blender/scene.py -- --output "$GITHUB_WORKSPACE/output/mundo-do-se-preview.mp4" --seconds "${{ steps.preview.outputs.seconds }}"
+          set -o pipefail
+          blender -b -t 2 -P mundo-do-se/blender/scene.py -- --output "$GITHUB_WORKSPACE/output/mundo-do-se-preview.mp4" --seconds "${{ steps.preview.outputs.seconds }}" 2>&1 | tee output/blender-render.log
           test -s output/mundo-do-se-preview.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/mundo-do-se-preview.mp4
-      - name: Disponibilizar MP4
+      - name: Disponibilizar prévia e diagnóstico
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mundo-do-se-preview-3d
-          path: output/mundo-do-se-preview.mp4
-          if-no-files-found: error
+          name: mundo-do-se-render-diagnostico
+          path: |
+            output/mundo-do-se-preview.mp4
+            output/blender-render.log
+          if-no-files-found: warn
           retention-days: 7
