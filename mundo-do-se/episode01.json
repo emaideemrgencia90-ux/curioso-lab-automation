@@ -1,0 +1,32 @@
+{
+  "series": "Mundo do SE",
+  "episode": 1,
+  "title": "O Dia em Que o Céu Mudou",
+  "minimum_duration_seconds": 1200,
+  "target_duration_seconds": 1260,
+  "language": "pt-BR",
+  "format": "16:9",
+  "fps": 24,
+  "visual_style": "original stylized cinematic 3D animation",
+  "characters": [
+    {"id": "theo", "name": "Theo", "age": 14, "role": "protagonista", "voice": "theo"},
+    {"id": "maya", "name": "Maya", "age": 14, "role": "amiga e crush", "voice": "maya"},
+    {"id": "narrator", "name": "Narrador", "role": "narrador que conversa com o público", "voice": "narrator"}
+  ],
+  "scenes": [
+    {"id":"01","title":"Uma manhã normal?","duration_seconds":150,"location":"Vale do Vento","beats":["apresentar a cidade","Theo acorda atrasado","uma sombra estranha cruza o céu"]},
+    {"id":"02","title":"Maya","duration_seconds":150,"location":"praça","beats":["Theo encontra Maya","conversa com humor","os dois notam uma mancha no céu"]},
+    {"id":"03","title":"O primeiro sinal","duration_seconds":180,"location":"colina","beats":["sombras em direções inesperadas","Maya registra observações","a formação muda"]},
+    {"id":"04","title":"A descoberta","duration_seconds":240,"location":"antigo observatório","beats":["encontram mapa e relógio de Sol","comparam posições","percebem que falta uma explicação"]},
+    {"id":"05","title":"O céu muda","duration_seconds":240,"location":"colina e cidade","beats":["nuvens avançam","vento aumenta","narrador explica atmosfera sem inventar fenômenos"]},
+    {"id":"06","title":"A resposta","duration_seconds":180,"location":"mirante","beats":["entendem parte do fenômeno","diálogo e humor","Theo e Maya trabalham juntos"]},
+    {"id":"07","title":"Algo não se encaixa","duration_seconds":60,"location":"observatório","beats":["encontram símbolo no mapa","gancho para episódio seguinte"]},
+    {"id":"08","title":"Perguntas ao público","duration_seconds":60,"location":"estúdio da série","beats":["três perguntas de compreensão","convite para inscrição","continua"] }
+  ],
+  "ending_questions": [
+    "Qual instrumento usa a sombra do Sol para indicar a passagem do tempo?",
+    "Quais fatores da atmosfera participam da formação das nuvens?",
+    "O que você acha que significa o símbolo encontrado no mapa?"
+  ],
+  "publishing": {"enabled": false, "requires_manual_approval": true}
+}
