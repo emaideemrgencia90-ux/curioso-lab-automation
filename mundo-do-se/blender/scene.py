@@ -80,9 +80,13 @@ fill.data.energy=700; fill.data.size=7
 scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE"
 scene.render.resolution_x=1280; scene.render.resolution_y=720; scene.render.resolution_percentage=100
 scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=SECONDS*FPS
-scene.render.image_settings.file_format="FFMPEG"
-scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"
-scene.render.ffmpeg.constant_rate_factor="MEDIUM"; scene.render.filepath=OUT
+# Blender 5 no longer exposes FFMPEG as an image file format.
+# Render PNG frames; FFmpeg assembles the final MP4 in the workflow.
+scene.render.image_settings.file_format="PNG"
+scene.render.image_settings.color_mode="RGBA"
+frames_dir=os.path.join(os.path.dirname(OUT) or ".", "frames")
+os.makedirs(frames_dir, exist_ok=True)
+scene.render.filepath=os.path.join(frames_dir, "frame_")
 scene.world.color=(.035,.045,.09)
 scene.view_settings.view_transform="Standard"
 scene.render.image_settings.color_mode="RGB"
