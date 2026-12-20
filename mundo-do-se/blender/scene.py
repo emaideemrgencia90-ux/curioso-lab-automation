@@ -77,7 +77,7 @@ bpy.ops.object.light_add(type="AREA", location=(-4,-6,9)); key=bpy.context.objec
 key.data.energy=1500; key.data.shape="DISK"; key.data.size=8
 bpy.ops.object.light_add(type="AREA", location=(5,2,6)); fill=bpy.context.object
 fill.data.energy=700; fill.data.size=7
-scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE_NEXT"
+scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE"
 scene.render.resolution_x=1280; scene.render.resolution_y=720; scene.render.resolution_percentage=100
 scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=SECONDS*FPS
 scene.render.image_settings.file_format="FFMPEG"
