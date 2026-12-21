@@ -572,10 +572,10 @@ jobs:
               if not a.get("cenas"):
                   raise RuntimeError("Roteiro sem cenas; produção cancelada.")
               palavras = sum(len(c["fala"].split()) for c in a["cenas"])
-              if palavras < 1800 or palavras > 2600:
+              if palavras < 700 or palavras > 1300:
                   raise RuntimeError(
                       f"Roteiro fora da faixa editorial: {palavras} palavras. "
-                      "Para aproximadamente 15 min, amplie com conteúdo factual original; não repita nem use silêncio."
+                      "Para aproximadamente 6 a 8 min, ajuste o roteiro com conteúdo factual original; não repita nem use silêncio."
                   )
               os.makedirs("tmp", exist_ok=True)
               lista = []
@@ -598,14 +598,14 @@ jobs:
                       capitulos.append(f"{int(tempo_acumulado)//60:02d}:{int(tempo_acumulado)%60:02d} {rotulo}")
                   tempo_acumulado += dur
 
-              if tempo_acumulado < 900:
+              if tempo_acumulado < 360:
                   raise RuntimeError(
-                      f"Narração com {tempo_acumulado/60:.1f} min; mínimo de 15 min. "
+                      f"Narração com {tempo_acumulado/60:.1f} min; mínimo de 6 min. "
                       "Amplie o roteiro com informações verificáveis."
                   )
-              if tempo_acumulado > 960:
+              if tempo_acumulado > 480:
                   raise RuntimeError(
-                      f"Narração com {tempo_acumulado/60:.1f} min; máximo de 16 min. Revise o roteiro."
+                      f"Narração com {tempo_acumulado/60:.1f} min; máximo de 8 min. Revise o roteiro."
                   )
 
               # ETAPA 2: somente após validar a duração, procura mídia e renderiza.
@@ -675,13 +675,13 @@ jobs:
               bloqueados = []
               for assunto in fila:
                   palavras = sum(len(c["fala"].split()) for c in assunto.get("cenas", []))
-                  if 1800 <= palavras <= 2600:
+                  if 700 <= palavras <= 1300:
                       elegiveis.append(assunto)
                   else:
-                      bloqueados.append(f"{assunto['slug']}: {palavras} palavras (necessário 1.800–2.600)")
+                      bloqueados.append(f"{assunto['slug']}: {palavras} palavras (necessário 700–1.300)")
 
               if not elegiveis:
-                  motivo = "Nenhum roteiro elegível para aproximadamente 15 minutos."
+                  motivo = "Nenhum roteiro elegível para 6 a 8 minutos."
                   if bloqueados:
                       motivo += " Roteiros bloqueados: " + "; ".join(bloqueados)
                   elif not fila:
@@ -735,12 +735,12 @@ jobs:
               raise SystemExit("Erro: o MP4 precisa conter vídeo e áudio.")
           if video.get("width") != 1920 or video.get("height") != 1080:
               raise SystemExit("Erro: resolução diferente de 1920x1080.")
-          # Meta editorial atual: aproximadamente 15 minutos, com narração real.
+          # Meta editorial atual: 6 a 8 minutos, com narração real.
           # Bloqueia vídeos fora da faixa para impedir preenchimento artificial.
-          if duration < 900:
-              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; mínimo de 15 min. Amplie o roteiro com conteúdo factual.")
-          if duration > 960:
-              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; máximo de 16 min. Revise o roteiro.")
+          if duration < 360:
+              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; mínimo de 6 min. Amplie o roteiro com conteúdo factual.")
+          if duration > 480:
+              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; máximo de 8 min. Revise o roteiro.")
           print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio e duração compatíveis.")
           PY
       - name: Guardar vídeo para revisão (execução manual)
