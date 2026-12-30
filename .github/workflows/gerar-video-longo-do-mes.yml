@@ -675,13 +675,13 @@ jobs:
               bloqueados = []
               for assunto in fila:
                   palavras = sum(len(c["fala"].split()) for c in assunto.get("cenas", []))
-                  if 700 <= palavras <= 1300:
+                  if 1800 <= palavras <= 2500:
                       elegiveis.append(assunto)
                   else:
-                      bloqueados.append(f"{assunto['slug']}: {palavras} palavras (necessário 700–1.300)")
+                      bloqueados.append(f"{assunto['slug']}: {palavras} palavras (necessário 1.800–2.500 para aproximadamente 15 min)")
 
               if not elegiveis:
-                  motivo = "Nenhum roteiro elegível para 6 a 8 minutos."
+                  motivo = "Nenhum roteiro elegível para aproximadamente 15 minutos."
                   if bloqueados:
                       motivo += " Roteiros bloqueados: " + "; ".join(bloqueados)
                   elif not fila:
