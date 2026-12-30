@@ -572,10 +572,10 @@ jobs:
               if not a.get("cenas"):
                   raise RuntimeError("Roteiro sem cenas; produção cancelada.")
               palavras = sum(len(c["fala"].split()) for c in a["cenas"])
-              if palavras < 700 or palavras > 1300:
+              if palavras < 1800 or palavras > 2500:
                   raise RuntimeError(
                       f"Roteiro fora da faixa editorial: {palavras} palavras. "
-                      "Para aproximadamente 6 a 8 min, ajuste o roteiro com conteúdo factual original; não repita nem use silêncio."
+                      "Para aproximadamente 15 min, use conteúdo factual original e verificável; não repita nem use silêncio."
                   )
               os.makedirs("tmp", exist_ok=True)
               lista = []
@@ -598,14 +598,14 @@ jobs:
                       capitulos.append(f"{int(tempo_acumulado)//60:02d}:{int(tempo_acumulado)%60:02d} {rotulo}")
                   tempo_acumulado += dur
 
-              if tempo_acumulado < 360:
+              if tempo_acumulado < 870:
                   raise RuntimeError(
-                      f"Narração com {tempo_acumulado/60:.1f} min; mínimo de 6 min. "
+                      f"Narração com {tempo_acumulado/60:.1f} min; mínimo de 14,5 min. "
                       "Amplie o roteiro com informações verificáveis."
                   )
-              if tempo_acumulado > 480:
+              if tempo_acumulado > 990:
                   raise RuntimeError(
-                      f"Narração com {tempo_acumulado/60:.1f} min; máximo de 8 min. Revise o roteiro."
+                      f"Narração com {tempo_acumulado/60:.1f} min; máximo de 16,5 min. Revise o roteiro."
                   )
 
               # ETAPA 2: somente após validar a duração, procura mídia e renderiza.
@@ -700,18 +700,13 @@ jobs:
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
                       out.write("## Vídeo longo gerado\n\nRoteiro aprovado na pré-validação; MP4 seguirá para validação técnica.\n")
           PY
-      - name: Criar thumbnail original por análise do vídeo
+      - name: Confirmar thumbnail gratuita extraída do vídeo
         if: steps.render.outputs.produced == 'true'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
         run: |
           set -euo pipefail
-          if [ -n "$GEMINI_API_KEY" ]; then
-            python3 gerar_thumbnail.py --video video.mp4 --title "$(cat titulo.txt)" --context "$(cat descricao.txt)" --output thumbnail.jpg
-          else
-            echo "::warning::GEMINI_API_KEY ausente; mantendo thumbnail de contingência extraída do vídeo."
-          fi
+          test -s thumbnail.jpg
+          file thumbnail.jpg
+          echo "Thumbnail extraída do vídeo; nenhum serviço de geração pago foi chamado."
       - name: Validar o vídeo gerado
         if: steps.render.outputs.produced == 'true'
         run: |
@@ -735,16 +730,16 @@ jobs:
               raise SystemExit("Erro: o MP4 precisa conter vídeo e áudio.")
           if video.get("width") != 1920 or video.get("height") != 1080:
               raise SystemExit("Erro: resolução diferente de 1920x1080.")
-          # Meta editorial atual: 6 a 8 minutos, com narração real.
+          # Meta editorial atual: aproximadamente 15 minutos, com narração real.
           # Bloqueia vídeos fora da faixa para impedir preenchimento artificial.
-          if duration < 360:
-              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; mínimo de 6 min. Amplie o roteiro com conteúdo factual.")
-          if duration > 480:
-              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; máximo de 8 min. Revise o roteiro.")
+          if duration < 870:
+              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; mínimo de 14,5 min. Amplie o roteiro com conteúdo factual.")
+          if duration > 990:
+              raise SystemExit(f"Erro: vídeo com {duration/60:.2f} min; máximo de 16,5 min. Revise o roteiro.")
           print(f"MP4 validado: {duration/60:.2f} min, 1920x1080, áudio e duração compatíveis.")
           PY
       - name: Guardar vídeo para revisão (execução manual)
-        if: steps.render.outputs.produced == 'true' && github.event_name != 'schedule'
+        if: steps.render.outputs.produced == 'true' && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: video-longo-revisao-${{ github.run_number }}
