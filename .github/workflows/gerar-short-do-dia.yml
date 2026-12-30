@@ -418,11 +418,22 @@ jobs:
                   print("roteiro", n, "não encontrado, pulando")
           PYEOF
           python3 gerar_shorts.py
-      - name: Criar thumbnails gratuitas a partir dos vídeos
+      - name: Criar thumbnails originais por análise do vídeo
         if: ${{ hashFiles('saida/lista.tsv') != '' }}
+        env:
+          GEMINI_API_KEY: ""
+          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
         run: |
           set -euo pipefail
-          while IFS=
+          while IFS=$'\t' read -r nome titulo descricao; do
+            [ -n "$nome" ] || continue
+            if [ -n "$GEMINI_API_KEY" ]; then
+              python3 gerar_thumbnail.py --video "saida/$nome.mp4" --title "$titulo" --context "$(cat roteiros.md)" --output "saida/$nome-thumbnail.jpg"
+            else
+              echo "::warning::GEMINI_API_KEY ausente; usando thumbnail de contingência (frame do vídeo)."
+              ffmpeg -y -v error -sseof -1 -i "saida/$nome.mp4" -frames:v 1 -vf scale=720:1280 "saida/$nome-thumbnail.jpg"
+            fi
+          done < saida/lista.tsv
       - name: Publicar no GitHub e no YouTube
         if: ${{ github.event_name == 'schedule' || inputs.publicar == 'sim' }}
         env:
@@ -446,38 +457,6 @@ jobs:
           done < saida/lista.tsv
       - name: Guardar os Shorts
         if: ${{ github.event_name == 'workflow_dispatch' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: shorts-prontos
-          path: saida
-          if-no-files-found: ignore
-\t' read -r nome titulo descricao; do
-            [ -n "$nome" ] || continue
-            ffmpeg -y -v error -sseof -1 -i "saida/$nome.mp4" -frames:v 1 -vf scale=720:1280 "saida/$nome-thumbnail.jpg"
-            test -s "saida/$nome-thumbnail.jpg"
-          done < saida/lista.tsv
-      - name: Publicar no GitHub e no YouTube
-        if: ${{ github.event_name == 'schedule' || inputs.publicar == 'sim' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: |
-          [ -f saida/lista.tsv ] || exit 0
-          while IFS=$'\t' read -r nome titulo desc; do
-            mkdir -p "pub/$nome"
-            cp "saida/$nome.mp4" "pub/$nome/video.mp4"
-            cp "saida/$nome-thumbnail.jpg" "pub/$nome/thumbnail.jpg"
-            gh release create "$nome" "pub/$nome/video.mp4" "pub/$nome/thumbnail.jpg" --title "$titulo" --notes "$(printf '%b' "$desc")"
-            if [ -n "${YOUTUBE_CLIENT_ID:-}" ] && [ -n "${YOUTUBE_CLIENT_SECRET:-}" ] && [ -n "${YOUTUBE_REFRESH_TOKEN:-}" ]; then
-              python3 -m pip install --disable-pip-version-check google-api-python-client google-auth-httplib2 google-auth-oauthlib
-              python3 .github/scripts/publicar_youtube.py --video "pub/$nome/video.mp4" --thumbnail "pub/$nome/thumbnail.jpg" --title "$titulo" --description "$(printf '%b' "$desc")"
-            else
-              echo "::warning::Credenciais do YouTube não configuradas; vídeo ficou disponível no release, aguardando integração."
-            fi
-          done < saida/lista.tsv
-      - name: Guardar os Shorts
         uses: actions/upload-artifact@v4
         with:
           name: shorts-prontos
